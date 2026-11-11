@@ -171,6 +171,8 @@ struct AppGridPageView: View {
                 isSelected: store.selectedEntryIDs.contains(entry.id),
                 isHighlighted: store.highlightedEntryID == entry.id
             )
+            // 展开文件夹时其它图标淡出，把舞台让给放大过渡的文件夹。
+            .opacity(store.expandedFolder == nil ? 1 : 0)
         } else if entry.folder != nil {
             FolderCell(
                 entry: entry,

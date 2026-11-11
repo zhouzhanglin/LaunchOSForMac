@@ -13,6 +13,9 @@ final class IconCache: ObservableObject {
     private let placeholder: NSImage
     private var flushWorkItem: DispatchWorkItem?
 
+    /// 图标批量加载完成后通知外部状态源刷新 SwiftUI 视图。
+    var onChanged: (() -> Void)?
+
     init() {
         cache.countLimit = 600
         cache.totalCostLimit = 96 * 1024 * 1024
@@ -30,12 +33,16 @@ final class IconCache: ObservableObject {
     func invalidate(path: String) {
         cache.removeObject(forKey: path as NSString)
         objectWillChange.send()
+        onChanged?()
     }
 
     func invalidateAll() {
         cache.removeAllObjects()
         pending.removeAll()
+        flushWorkItem?.cancel()
+        flushWorkItem = nil
         objectWillChange.send()
+        onChanged?()
     }
 
     private func load(_ path: String) {
@@ -51,12 +58,16 @@ final class IconCache: ObservableObject {
         }
     }
 
-    /// 启动时可能同时加载上百张图标，合并为每 80ms 一次刷新，
-    /// 避免每张图标都触发一次整页 SwiftUI 重算。
+    /// 启动时可能同时加载上百张图标，合并为每 80ms 一次刷新，避免逐张重绘。
+    /// 这里是「节流」而不是「防抖」：持续加载时仍保证每 80ms 刷新一次，
+    /// 不会因每次加载都重置计时器而把首屏图标无限延后。
     private func scheduleFlush() {
-        flushWorkItem?.cancel()
+        guard flushWorkItem == nil else { return }
         let item = DispatchWorkItem { [weak self] in
-            self?.objectWillChange.send()
+            guard let self else { return }
+            self.flushWorkItem = nil
+            self.objectWillChange.send()
+            self.onChanged?()
         }
         flushWorkItem = item
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08, execute: item)

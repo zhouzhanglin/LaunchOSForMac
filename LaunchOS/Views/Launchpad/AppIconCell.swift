@@ -1,6 +1,15 @@
 import AppKit
 import SwiftUI
 
+/// 各图标在窗口中的精确矩形，供拖拽命中判定使用（只认图标本身，不含名称文字）。
+struct IconFramePreferenceKey: PreferenceKey {
+    static var defaultValue: [String: CGRect] = [:]
+
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
 struct AppIconCell: View {
     @EnvironmentObject private var store: AppStore
     let app: AppItem
@@ -47,7 +56,7 @@ struct AppIconCell: View {
 
     var body: some View {
         VStack(spacing: 9) {
-            ZStack {
+            ZStack(alignment: .topLeading) {
                 Image(nsImage: store.icons.image(for: app.path))
                     .resizable()
                     .interpolation(.high)
@@ -64,9 +73,39 @@ struct AppIconCell: View {
                         .frame(width: side + 10, height: side + 10)
                         .shadow(color: Color.accentColor.opacity(0.5), radius: 8)
                 }
+
+                // 删除角标直接放在图标层内，用 topLeading 对齐后向外推一点，
+                // 圆心就压在图标左上角上，不会飘到远处。
+                if store.isDeleteMode && canDelete {
+                    DeleteBadge(app: app, size: DeleteBadgeMetrics.size(for: side))
+                        .offset(
+                            x: -DeleteBadgeMetrics.outset(for: side),
+                            y: -DeleteBadgeMetrics.outset(for: side)
+                        )
+                }
             }
             // 以图标本身的 frame 作为定位基准，而不是包含高亮描边的更大容器。
             .frame(width: side, height: side)
+            // 上报图标矩形：拖拽起点必须落在图标上才算拖动这个应用。
+            .background(
+                GeometryReader { proxy in
+                    Color.clear.preference(
+                        key: IconFramePreferenceKey.self,
+                        value: [entryID: proxy.frame(in: .global)]
+                    )
+                }
+            )
+            // 点击区域只覆盖图标本身，名称文字不再响应点击。
+            .contentShape(Rectangle())
+            .onHover { hovered = $0 }
+            .onTapGesture {
+                guard !store.isDeleteMode else { return }
+                if NSApp.currentEvent?.modifierFlags.contains(.command) == true {
+                    store.select(entryID, additive: true)
+                } else {
+                    store.open(entry: .app(app.id))
+                }
+            }
             .overlay {
                 // 拖到图标上时，直接展示松手后会生成的文件夹预览。
                 if activeDropIntent == .folder { folderPreview }
@@ -77,15 +116,6 @@ struct AppIconCell: View {
                         .fill(Color.accentColor)
                         .frame(width: 4, height: side * 0.85)
                         .offset(x: -7)
-                }
-            }
-            .overlay(alignment: .topTrailing) {
-                if store.isDeleteMode && canDelete {
-                    DeleteBadge(app: app, size: DeleteBadgeMetrics.size(for: side))
-                        .offset(
-                            x: DeleteBadgeMetrics.outset(for: side),
-                            y: -DeleteBadgeMetrics.outset(for: side)
-                        )
                 }
             }
             .frame(width: side + 12, height: side + 12)
@@ -101,20 +131,10 @@ struct AppIconCell: View {
             }
         }
         .padding(.vertical, 4)
-        .contentShape(Rectangle())
         .scaleEffect(hovered ? 1.065 : 1)
         .opacity(store.draggingEntryIDs.contains(entryID) ? 0.35 : 1)
         .animation(.spring(response: 0.24, dampingFraction: 0.72), value: hovered)
-        .onHover { hovered = $0 }
         .deleteModeWobble(store.isDeleteMode)
-        .onTapGesture {
-            guard !store.isDeleteMode else { return }
-            if NSApp.currentEvent?.modifierFlags.contains(.command) == true {
-                store.select(entryID, additive: true)
-            } else {
-                store.open(entry: .app(app.id))
-            }
-        }
         .contextMenu { AppContextMenu(app: app, entryID: entryID) }
     }
 }

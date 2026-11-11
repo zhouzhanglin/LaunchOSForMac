@@ -1,16 +1,22 @@
 import SwiftUI
 
+/// 文件夹展开面板：标题在面板上方，图标按 7 列自适应排列，最后一行左对齐。
 struct FolderExpandedView: View {
     @EnvironmentObject private var store: AppStore
     let entry: GridEntry
     @State private var editing = false
     @State private var draft = ""
+    @State private var contentVisible = false
+    @State private var shown = false
     @FocusState private var titleFocused: Bool
 
-    private let columnCount = 4
+    private let columnCount = 7
     private let cellWidth: CGFloat = 118
     private let cellHeight: CGFloat = 118
     private let gridSpacing: CGFloat = 18
+    private let panelPadding: CGFloat = 28
+    private let titleHeight: CGFloat = 34
+    private let titleGap: CGFloat = 14
 
     private var folder: FolderItem? { entry.folder }
     private var apps: [AppItem] { folder.flatMap { store.apps(in: $0) } ?? [] }
@@ -26,29 +32,93 @@ struct FolderExpandedView: View {
         }
     }
 
+    private var rowCount: Int {
+        max(1, Int(ceil(Double(max(apps.count, 1)) / Double(columnCount))))
+    }
+
+    private var gridHeight: CGFloat {
+        CGFloat(rowCount) * cellHeight + CGFloat(max(0, rowCount - 1)) * gridSpacing
+    }
+
+    private var panelWidth: CGFloat {
+        gridContentWidth + panelPadding * 2
+    }
+
+    private func panelHeight(maxHeight: CGFloat) -> CGFloat {
+        let maxPanelHeight = max(120, maxHeight - titleHeight - titleGap)
+        return min(maxPanelHeight, gridHeight + panelPadding * 2)
+    }
+
+    /// 面板从文件夹图标位置飞向屏幕中央所需的位移。
+    private func panelOffset(maxHeight: CGFloat, viewport: CGSize) -> CGSize {
+        let height = panelHeight(maxHeight: maxHeight)
+        guard let frame = store.iconFrames[entry.id], panelWidth > 0, height > 0 else {
+            return .zero
+        }
+        // 面板背景中心（标题在上方，因此比整体中心略高）。
+        let panelCenter = CGPoint(
+            x: viewport.width / 2,
+            y: viewport.height / 2 - (titleHeight + titleGap) / 2
+        )
+        let originCenter = CGPoint(x: frame.midX, y: frame.midY)
+        return CGSize(
+            width: originCenter.x - panelCenter.x,
+            height: originCenter.y - panelCenter.y
+        )
+    }
+
     var body: some View {
         GeometryReader { geo in
+            let maxHeight = geo.size.height * 0.8
+            let offset = panelOffset(maxHeight: maxHeight, viewport: geo.size)
+
             ZStack {
                 // 经典启动台会把背后的网格收起来，只留一层暗化壁纸。
-                Color.black.opacity(0.52)
+                Color.black.opacity(0.5)
                     .ignoresSafeArea()
                     .contentShape(Rectangle())
                     .onTapGesture {
                         if editing { store.renameFolder(entryID: entry.id, name: draft) }
-                        store.expandedFolderID = nil
+                        store.requestCloseFolder()
                     }
+                    .opacity(shown ? 1 : 0)
                     .transition(.opacity)
 
-                panel(maxHeight: geo.size.height * 0.78)
-                    .transition(.scale(scale: 0.9).combined(with: .opacity))
+                folderPanel(maxHeight: maxHeight)
+                    .offset(shown ? .zero : offset)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .onAppear {
             if store.pendingFolderRenameID == entry.id { beginEditing() }
+            // 面板放大到位后再淡入图标内容，避免动画期间出现拉伸变形。
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
+                contentVisible = true
+            }
+            withAnimation(.spring(response: 0.40, dampingFraction: 0.86)) {
+                shown = true
+            }
         }
         .onChange(of: store.pendingFolderRenameID) { _, newValue in
             if newValue == entry.id { beginEditing() }
+        }
+        .onChange(of: store.isFolderCollapsing) { _, collapsing in
+            // 收起时内容先淡出，面板再缩回文件夹原来的位置。
+            if collapsing {
+                contentVisible = false
+                withAnimation(.spring(response: 0.34, dampingFraction: 0.9)) {
+                    shown = false
+                }
+            }
+        }
+        .onChange(of: store.expandedFolderID) { _, newValue in
+            // 展开被关闭时立即开始缩回动画。
+            if newValue == nil, shown {
+                contentVisible = false
+                withAnimation(.spring(response: 0.34, dampingFraction: 0.9)) {
+                    shown = false
+                }
+            }
         }
         .onDisappear {
             // 面板被关闭时兜底保存，保证「改完返回」也生效；
@@ -62,98 +132,88 @@ struct FolderExpandedView: View {
         }
     }
 
-    private func panel(maxHeight: CGFloat) -> some View {
-        let rows = max(1, Int(ceil(Double(max(apps.count, 1)) / Double(columnCount))))
-        let gridHeight = CGFloat(rows) * cellHeight + CGFloat(max(0, rows - 1)) * gridSpacing
-        // 标题 34 + 一段间距 14 + 上下内边距 56
-        let chromeHeight: CGFloat = 104
-        let panelHeight = min(maxHeight, chromeHeight + gridHeight)
-        let viewportHeight = max(1, panelHeight - chromeHeight)
-        let panelWidth = CGFloat(columnCount) * cellWidth + CGFloat(columnCount - 1) * gridSpacing + 64
+    private func folderPanel(maxHeight: CGFloat) -> some View {
+        let viewportHeight = max(1, panelHeight(maxHeight: maxHeight) - panelPadding * 2)
 
-        return VStack(spacing: 14) {
+        return VStack(spacing: titleGap) {
             title
-                .frame(height: 34)
+                .frame(height: titleHeight)
 
-            if apps.isEmpty {
-                Text("文件夹为空")
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.7))
-                    .frame(maxWidth: .infinity, minHeight: viewportHeight)
-            } else {
-                ScrollView(.vertical, showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: gridSpacing) {
-                        ForEach(Array(gridRows.enumerated()), id: \.offset) { _, row in
-                            HStack(spacing: gridSpacing) {
-                                ForEach(row) { app in
-                                    folderApp(app)
-                                }
-                                Spacer(minLength: 0)
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: gridSpacing) {
+                    ForEach(Array(gridRows.enumerated()), id: \.offset) { _, row in
+                        HStack(spacing: gridSpacing) {
+                            ForEach(row) { app in
+                                folderApp(app)
                             }
-                            .frame(width: gridContentWidth, alignment: .leading)
+                            Spacer(minLength: 0)
                         }
+                        .frame(width: gridContentWidth, alignment: .leading)
                     }
-                    .frame(width: gridContentWidth, alignment: .leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 4)
                 }
-                .frame(height: viewportHeight)
+                .frame(width: gridContentWidth, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 4)
+                .opacity(contentVisible ? 1 : 0)
             }
+            .frame(height: viewportHeight)
+            .padding(.horizontal, panelPadding)
+            .padding(.vertical, panelPadding)
+            // 半透明玻璃面板，能透出背后的壁纸色，接近经典启动台观感。
+            .background(
+                RoundedRectangle(cornerRadius: 30, style: .continuous)
+                    .fill(.regularMaterial)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 30, style: .continuous)
+                            .fill(Color.white.opacity(0.14))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 30, style: .continuous)
+                            .stroke(Color.white.opacity(0.24), lineWidth: 1)
+                    )
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
+            // 静态背景替代实时材质模糊，动画时只做合成，避免逐帧重算。
+            .compositingGroup()
+            .shadow(color: .black.opacity(0.45), radius: 40, x: 0, y: 18)
         }
-        .padding(.horizontal, 32)
-        .padding(.vertical, 28)
-        .frame(width: panelWidth, height: panelHeight)
-        .background(
-            RoundedRectangle(cornerRadius: 34, style: .continuous)
-                .fill(Color(red: 0.10, green: 0.09, blue: 0.17).opacity(0.97))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 34, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [.white.opacity(0.08), .clear],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-                )
-                // 只让面板背景消费空白点击，标题按钮与图标仍可正常点击。
-                .contentShape(Rectangle())
-                .onTapGesture {}
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 34, style: .continuous)
-                .stroke(
-                    LinearGradient(
-                        colors: [.white.opacity(0.5), .white.opacity(0.08)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
-        // 静态背景替代实时材质模糊，动画时只做合成，避免逐帧重算。
-        .compositingGroup()
-        .shadow(color: .black.opacity(0.55), radius: 60, x: 0, y: 30)
+        .frame(width: panelWidth)
+        // 标题与面板一起缩放，收起时整体缩回文件夹位置，不会各走各的。
+        .scaleEffect(shown ? 1 : panelScale(maxHeight: maxHeight), anchor: .center)
+        .opacity(shown ? 1 : 0)
+    }
+
+    private func panelScale(maxHeight: CGFloat) -> CGFloat {
+        // 保持面板自身宽高比缩小；不强行缩成文件夹的方形，否则会变成一条扁片。
+        0.3
     }
 
     private func folderApp(_ app: AppItem) -> some View {
         VStack(spacing: 8) {
-            Image(nsImage: store.icons.image(for: app.path))
-                .resizable()
-                .interpolation(.high)
-                .aspectRatio(contentMode: .fit)
-                .frame(width: 72, height: 72)
-                .shadow(color: .black.opacity(0.28), radius: 6, x: 0, y: 3)
-                .overlay(alignment: .topTrailing) {
-                    if store.isDeleteMode && AppActions.isDeletable(app, preferences: store.preferences) {
-                        DeleteBadge(app: app, size: DeleteBadgeMetrics.size(for: 72))
-                            .offset(
-                                x: DeleteBadgeMetrics.outset(for: 72),
-                                y: -DeleteBadgeMetrics.outset(for: 72)
-                            )
-                    }
+            ZStack(alignment: .topLeading) {
+                Image(nsImage: store.icons.image(for: app.path))
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 72, height: 72)
+                    .shadow(color: .black.opacity(0.28), radius: 6, x: 0, y: 3)
+
+                // 删除角标：与主网格同一套定位规则。
+                if store.isDeleteMode && AppActions.isDeletable(app, preferences: store.preferences) {
+                    DeleteBadge(app: app, size: DeleteBadgeMetrics.size(for: 72))
+                        .offset(
+                            x: -DeleteBadgeMetrics.outset(for: 72),
+                            y: -DeleteBadgeMetrics.outset(for: 72)
+                        )
                 }
+            }
+            .frame(width: 72, height: 72)
+            // 点击区域只覆盖图标本身，名称文字不再响应点击。
+            .contentShape(Rectangle())
+            .onTapGesture {
+                guard !store.isDeleteMode else { return }
+                store.launch(app)
+            }
             Text(app.displayName)
                 .font(.system(size: 11.5, weight: .medium, design: .rounded))
                 .foregroundStyle(.white)
@@ -163,11 +223,6 @@ struct FolderExpandedView: View {
         }
         .frame(width: cellWidth, height: cellHeight)
         .deleteModeWobble(store.isDeleteMode)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            guard !store.isDeleteMode else { return }
-            store.launch(app)
-        }
         .contextMenu {
             Button("打开") { store.launch(app) }
             Button("移出文件夹") {
@@ -179,28 +234,32 @@ struct FolderExpandedView: View {
 
     @ViewBuilder
     private var title: some View {
-        if editing {
-            TextField("文件夹名称", text: $draft)
-                .textFieldStyle(.plain)
-                .font(.system(size: 22, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-                .frame(width: 300)
-                .focused($titleFocused)
-                .onSubmit { commit() }
-                .onExitCommand { commit() }
-                .onChange(of: titleFocused) { _, focused in
-                    if !focused, editing { commit() }
-                }
-        } else {
-            Button {
-                beginEditing()
-            } label: {
-                Text(folder?.name ?? "文件夹")
+        HStack(spacing: 0) {
+            Spacer(minLength: 0)
+            if editing {
+                TextField("文件夹名称", text: $draft)
+                    .textFieldStyle(.plain)
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .frame(width: 300)
+                    .focused($titleFocused)
+                    .onSubmit { commit() }
+                    .onExitCommand { commit() }
+                    .onChange(of: titleFocused) { _, focused in
+                        if !focused, editing { commit() }
+                    }
+            } else {
+                Button {
+                    beginEditing()
+                } label: {
+                    Text(folder?.name ?? "文件夹")
+                        .font(.system(size: 22, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.white)
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
+            Spacer(minLength: 0)
         }
     }
 

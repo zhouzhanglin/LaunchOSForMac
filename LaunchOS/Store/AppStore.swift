@@ -66,6 +66,8 @@ final class AppStore: ObservableObject {
     @Published var dropIntent: DropIntent = .none
     /// 当前页网格在窗口中的 frame，由网格视图上报，用于拖拽命中计算。
     @Published var gridFrame: CGRect = .zero
+    /// 各图标在窗口中的精确矩形，用于拖拽命中与展开动画。
+    @Published var iconFrames: [String: CGRect] = [:]
     /// 页面空白区横向滑动时的实时位移（旁路事件监听驱动）。
     @Published var pageDragOffset: CGFloat = 0
 
@@ -102,6 +104,12 @@ final class AppStore: ObservableObject {
         layout = storage.loadLayout()
         preferences = storage.loadPreferences()
         launchCounts = storage.loadLaunchCounts()
+        // 图标缓存不是 @EnvironmentObject，加载完成需转发通知才能重绘视图。
+        icons.onChanged = { [weak self] in
+            MainActor.assumeIsolated {
+                self?.objectWillChange.send()
+            }
+        }
     }
 
     // MARK: - 生命周期
@@ -109,7 +117,9 @@ final class AppStore: ObservableObject {
     func bootstrap() {
         applyAppearance()
         restartWatching()
-        Task { await refresh() }
+        Task {
+            await refresh()
+        }
     }
 
     /// 体积统计需要递归遍历每个应用包，开销较大；
@@ -441,8 +451,14 @@ final class AppStore: ObservableObject {
 
     // MARK: - 启动与关闭
 
+    /// 收起动画进行中的文件夹条目；动画结束前仍需渲染面板。
+    @Published private(set) var collapsingFolder: GridEntry?
+    @Published private(set) var isFolderCollapsing = false
+
     func open(entry: GridEntry) {
         if entry.isFolder {
+            collapsingFolder = nil
+            isFolderCollapsing = false
             expandedFolderID = entry.id
             return
         }
@@ -748,7 +764,7 @@ final class AppStore: ObservableObject {
             return true
         }
         if expandedFolderID != nil {
-            expandedFolderID = nil
+            requestCloseFolder()
             return true
         }
         if isDeleteMode {
@@ -790,6 +806,18 @@ final class AppStore: ObservableObject {
 
     func requestRename(_ appID: String) { pendingRenameAppID = appID }
     func requestTrash(_ appID: String) { pendingTrashAppID = appID }
+
+    /// 请求关闭展开的文件夹：先播放缩回原位的动画，再移除面板。
+    func requestCloseFolder() {
+        guard expandedFolderID != nil, !isFolderCollapsing else { return }
+        collapsingFolder = expandedFolder
+        isFolderCollapsing = true
+        expandedFolderID = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.36) { [weak self] in
+            self?.collapsingFolder = nil
+            self?.isFolderCollapsing = false
+        }
+    }
 
     func requestFolderRename(_ entryID: String) {
         expandedFolderID = entryID
@@ -873,30 +901,24 @@ final class AppStore: ObservableObject {
         return max(24, base * scale)
     }
 
+    /// 当前展开的文件夹条目；条目已失效时返回 nil，界面据此恢复正常网格。
+    var expandedFolder: GridEntry? {
+        guard let id = expandedFolderID else { return nil }
+        return visiblePages.flatMap { $0 }.first { $0.id == id }
+    }
+
     /// 返回窗口坐标命中的网格条目；落在格子空隙或网格外时返回 nil。
     func gridEntryID(at point: CGPoint) -> String? {
-        guard gridFrame.width > 0, gridFrame.height > 0 else { return nil }
-        let local = CGPoint(x: point.x - gridFrame.minX, y: point.y - gridFrame.minY)
-        guard local.x >= 0, local.y >= 0,
-              local.x < gridFrame.width, local.y < gridFrame.height else { return nil }
-
-        let cols = max(1, preferences.columns)
-        let rows = max(1, preferences.rows)
-        let hSpacing = CGFloat(preferences.iconHorizontalSpacing)
-        let vSpacing = CGFloat(preferences.iconVerticalSpacing)
-        let cellWidth = max(1, (gridFrame.width - hSpacing * CGFloat(cols - 1)) / CGFloat(cols))
-        let cellHeight = max(1, (gridFrame.height - vSpacing * CGFloat(rows - 1)) / CGFloat(rows))
-        let col = Int(local.x / (cellWidth + hSpacing))
-        let row = Int(local.y / (cellHeight + vSpacing))
-        guard col >= 0, col < cols, row >= 0, row < rows else { return nil }
-
-        let x = (local.x - CGFloat(col) * (cellWidth + hSpacing)) / cellWidth
-        let y = (local.y - CGFloat(row) * (cellHeight + vSpacing)) / cellHeight
-        guard x <= 1, y <= 1 else { return nil }
-
-        let index = row * cols + col
-        guard index < currentEntries.count else { return nil }
-        return currentEntries[index].id
+        var hitID: String?
+        var hitArea: CGFloat = .greatestFiniteMagnitude
+        for (id, frame) in iconFrames where frame.contains(point) {
+            let area = frame.width * frame.height
+            if area < hitArea {
+                hitArea = area
+                hitID = id
+            }
+        }
+        return hitID
     }
 
     func isPointOnGridCell(_ point: CGPoint) -> Bool {

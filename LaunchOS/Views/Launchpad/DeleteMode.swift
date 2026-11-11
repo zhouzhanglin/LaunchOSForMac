@@ -29,15 +29,16 @@ extension View {
     }
 }
 
-/// 图标右上角的删除按钮，点击后走统一的二次确认流程。
-/// 删除按钮尺寸与贴角位移都随图标边长计算，大小屏与文件夹内保持一致的比例。
+/// 删除角标的尺寸与贴角规则，随图标边长计算，大小屏与文件夹内保持一致比例。
 enum DeleteBadgeMetrics {
     static func size(for iconSide: CGFloat) -> CGFloat {
         max(18, min(iconSide * 0.24, 26))
     }
 
+    /// 按钮相对图标左上角的贴角位移：按钮左上角与图标左上角基本重合，
+    /// 圆心因此压在角点上，与经典启动台的角标位置一致。
     static func outset(for iconSide: CGFloat) -> CGFloat {
-        size(for: iconSide) * 0.45
+        size(for: iconSide) * 0.25
     }
 }
 
@@ -50,11 +51,18 @@ struct DeleteBadge: View {
         Button {
             store.requestTrash(app.id)
         } label: {
-            Image(systemName: "xmark.circle.fill")
-                .font(.system(size: size, weight: .semibold))
-                .symbolRenderingMode(.palette)
-                .foregroundStyle(.white, Color.red)
-                .shadow(color: .black.opacity(0.55), radius: 3, x: 0, y: 1)
+            // 与经典启动台一致：白色圆底 + 深色叉号。
+            ZStack {
+                Circle()
+                    .fill(.white)
+                    .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 1)
+                Image(systemName: "xmark")
+                    .font(.system(size: size * 0.5, weight: .bold))
+                    .foregroundStyle(Color.black.opacity(0.78))
+            }
+            .frame(width: size, height: size)
+            // 命中区域就是圆形本身，不额外扩大。
+            .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .help("移到废纸篓")

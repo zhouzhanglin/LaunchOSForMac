@@ -28,25 +28,31 @@ struct AppScanner {
         let candidates = Self.collectCandidates(customDirectories: customDirectories)
         guard !candidates.isEmpty else { return [] }
 
-        // Bundle 解析与 Spotlight 查询是扫描阶段的主要耗时，用任务组并发处理。
-        let items = await withTaskGroup(of: AppItem?.self, returning: [AppItem].self) { group in
-            for candidate in candidates {
+        // Spotlight 查询可以并发；Bundle 的本地化解析必须串行，否则会死锁。
+        let lastUsed = await withTaskGroup(of: (Int, Date?).self, returning: [Date?].self) { group in
+            for (index, candidate) in candidates.enumerated() {
                 group.addTask {
-                    let id = candidate.url.resolvingSymlinksInPath().standardizedFileURL.path
-                    return Self.makeItem(
-                        url: candidate.url,
-                        id: id,
-                        source: candidate.source,
-                        groupName: candidate.groupName
-                    )
+                    (index, Self.lastUsedDate(for: candidate.url))
                 }
             }
-            var result: [AppItem] = []
-            result.reserveCapacity(candidates.count)
-            for await item in group {
-                if let item { result.append(item) }
+            var results = [Date?](repeating: nil, count: candidates.count)
+            for await (index, date) in group {
+                results[index] = date
             }
-            return result
+            return results
+        }
+
+        var items: [AppItem] = []
+        items.reserveCapacity(candidates.count)
+        for (index, candidate) in candidates.enumerated() {
+            let id = candidate.url.resolvingSymlinksInPath().standardizedFileURL.path
+            items.append(Self.makeItem(
+                url: candidate.url,
+                id: id,
+                source: candidate.source,
+                groupName: candidate.groupName,
+                lastUsed: lastUsed[index]
+            ))
         }
 
         return items.sorted {
@@ -157,13 +163,19 @@ struct AppScanner {
         url: URL,
         id: String,
         source: AppSource,
-        groupName: String?
+        groupName: String?,
+        lastUsed: Date?
     ) -> AppItem {
         let bundle = Bundle(url: url)
-        let info = bundle?.infoDictionary
-        let name = (info?["CFBundleDisplayName"] as? String)
-            ?? (info?["CFBundleName"] as? String)
-            ?? url.deletingPathExtension().lastPathComponent
+        // 用按当前系统语言解析的本地化信息，简体中文系统下显示中文名称。
+        let localized = bundle?.localizedInfoDictionary ?? bundle?.infoDictionary
+        let candidates = [
+            (localized?["CFBundleDisplayName"] as? String),
+            (localized?["CFBundleName"] as? String)
+        ]
+        .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+        .filter { !$0.isEmpty }
+        let name = candidates.first ?? url.deletingPathExtension().lastPathComponent
 
         let values = try? url.resourceValues(forKeys: [.creationDateKey, .addedToDirectoryDateKey])
         let added = values?.addedToDirectoryDate ?? values?.creationDate ?? .distantPast

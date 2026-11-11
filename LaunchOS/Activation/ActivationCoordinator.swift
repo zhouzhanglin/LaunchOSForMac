@@ -100,7 +100,7 @@ final class ActivationCoordinator {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) { [weak self] in
             guard let self, !self.overlay.isVisible else { return }
             self.store.query = ""
-            self.store.expandedFolderID = nil
+            self.store.requestCloseFolder()
             self.store.isDeleteMode = false
             self.store.clearSelection()
         }

@@ -40,7 +40,6 @@ struct LaunchpadRootView: View {
                             size: CGSize(width: geo.size.width, height: max(220, geo.size.height - 210))
                         )
                     )
-                    .opacity(store.expandedFolderID == nil ? 1 : 0)
                     .animation(.easeInOut(duration: 0.22), value: store.expandedFolderID)
 
                     Spacer(minLength: 4)
@@ -50,6 +49,7 @@ struct LaunchpadRootView: View {
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
 
+                // 收起动画期间仍要渲染面板，让它能缩回文件夹位置。
                 if let entry = expandedEntry {
                     FolderExpandedView(entry: entry)
                         .animation(.easeOut(duration: 0.22), value: store.expandedFolderID)
@@ -65,7 +65,7 @@ struct LaunchpadRootView: View {
             .contentShape(Rectangle())
             .onTapGesture {
                 if store.expandedFolderID != nil {
-                    store.expandedFolderID = nil
+                    store.requestCloseFolder()
                 } else if store.isDeleteMode {
                     store.isDeleteMode = false
                 } else {
@@ -78,6 +78,10 @@ struct LaunchpadRootView: View {
         .scaleEffect(store.overlayPresented ? 1 : 0.95)
         .animation(.spring(response: 0.30, dampingFraction: 0.88), value: store.overlayPresented)
         .onAppear { searchFocused = true }
+        .onPreferenceChange(IconFramePreferenceKey.self) { frames in
+            // 记录每个图标的精确矩形，拖拽命中与展开动画都依赖它。
+            store.iconFrames = frames
+        }
         .onReceive(NotificationCenter.default.publisher(for: .launchOSOverlayShown)) { _ in
             DispatchQueue.main.async { searchFocused = true }
             if !store.preferences.rememberPage { store.setCurrentPage(0) }
@@ -140,7 +144,10 @@ struct LaunchpadRootView: View {
                 )
             }
         } else if store.preferences.browseMode == .paged {
-            PagedGridView(pages: store.visiblePages, size: size)
+            PagedGridView(
+                pages: store.visiblePages,
+                size: size
+            )
         } else {
             ScrollView(.vertical, showsIndicators: false) {
                 AppGridPageView(
@@ -162,8 +169,7 @@ struct LaunchpadRootView: View {
     }
 
     private var expandedEntry: GridEntry? {
-        guard let id = store.expandedFolderID else { return nil }
-        return store.visiblePages.flatMap { $0 }.first { $0.id == id }
+        store.expandedFolder ?? store.collapsingFolder
     }
 
     private var footer: some View {
@@ -211,7 +217,11 @@ struct PagedGridView: View {
                 Group {
                     // 只渲染当前页与左右相邻页，减少翻页时的视图与合成压力。
                     if abs(index - store.currentPage) <= 1 {
-                        AppGridPageView(entries: entries, pageIndex: index, size: size)
+                        AppGridPageView(
+                            entries: entries,
+                            pageIndex: index,
+                            size: size
+                        )
                             .compositingGroup()
                     } else {
                         Color.clear
@@ -221,7 +231,8 @@ struct PagedGridView: View {
             }
         }
         .offset(x: -CGFloat(store.currentPage) * size.width + store.pageDragOffset)
-        .animation(.easeInOut(duration: 0.32), value: store.currentPage)
+        // 弹簧曲线让翻页有惯性感，比固定时长更贴近系统启动台。
+        .animation(.spring(response: 0.42, dampingFraction: 0.88), value: store.currentPage)
         .frame(width: size.width, height: size.height, alignment: .leading)
         .clipped()
     }
@@ -236,7 +247,7 @@ struct PageIndicator: View {
                 Circle()
                     .fill(index == store.currentPage ? Color.white : Color.white.opacity(0.34))
                     .frame(width: index == store.currentPage ? 8 : 6, height: index == store.currentPage ? 8 : 6)
-                    .animation(.easeInOut(duration: 0.22), value: store.currentPage)
+                    .animation(.easeInOut(duration: 0.32), value: store.currentPage)
                     .onTapGesture { store.setCurrentPage(index) }
             }
         }

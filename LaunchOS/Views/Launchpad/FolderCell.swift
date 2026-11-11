@@ -17,11 +17,35 @@ struct FolderCell: View {
                             .stroke(.white.opacity(0.26), lineWidth: 1)
                     )
                     .shadow(color: .black.opacity(0.34), radius: 12, x: 0, y: 6)
+                    // 展开时连同方块一起淡出，原位置不残留空框。
+                    .opacity(store.expandedFolder?.id == entry.id ? 0 : 1)
+                // 上报图标位置：拖拽命中与展开动画都用这个精确矩形。
+                .background(
+                    GeometryReader { proxy in
+                        Color.clear.preference(
+                            key: IconFramePreferenceKey.self,
+                            value: [entry.id: proxy.frame(in: .global)]
+                        )
+                    }
+                )
 
                 miniGrid
                     .padding(side * 0.14)
+                    // 展开时小图标与名称淡出，只留背景形状参与放大过渡。
+                    .opacity(store.expandedFolder?.id == entry.id ? 0 : 1)
             }
             .frame(width: side, height: side)
+            // 点击区域只覆盖文件夹图标本身，名称文字不再响应点击。
+            .contentShape(Rectangle())
+            .onHover { hovered = $0 }
+            .onTapGesture {
+                guard !store.isDeleteMode else { return }
+                if NSApp.currentEvent?.modifierFlags.contains(.command) == true {
+                    store.select(entry.id, additive: true)
+                } else {
+                    store.open(entry: entry)
+                }
+            }
             .overlay {
                 if store.isDraggingItem, store.dropTargetID == entry.id, store.dropIntent == .merge {
                     RoundedRectangle(cornerRadius: side * 0.26, style: .continuous)
@@ -37,23 +61,22 @@ struct FolderCell: View {
                     .lineLimit(2)
                     .shadow(color: .black.opacity(0.7), radius: 3, x: 0, y: 1)
                     .frame(width: side + 8, height: 32, alignment: .top)
+                    .opacity(store.expandedFolder?.id == entry.id ? 0 : 1)
             }
         }
         .scaleEffect(hovered ? 1.06 : 1)
-        .opacity(store.draggingEntryIDs.contains(entry.id) ? 0.35 : 1)
+        .opacity(folderOpacity)
+        .animation(.easeOut(duration: 0.2), value: store.expandedFolderID)
         .animation(.spring(response: 0.24, dampingFraction: 0.72), value: hovered)
-        .onHover { hovered = $0 }
         .deleteModeWobble(store.isDeleteMode)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            guard !store.isDeleteMode else { return }
-            if NSApp.currentEvent?.modifierFlags.contains(.command) == true {
-                store.select(entry.id, additive: true)
-            } else {
-                store.open(entry: entry)
-            }
-        }
         .contextMenu { FolderContextMenu(entry: entry) }
+    }
+
+    /// 展开文件夹时其它文件夹淡出，被打开的那个保留，用作放大过渡的来源。
+    private var folderOpacity: Double {
+        if store.draggingEntryIDs.contains(entry.id) { return 0.35 }
+        if let expanded = store.expandedFolder, expanded.id != entry.id { return 0 }
+        return 1
     }
 
     private var miniGrid: some View {

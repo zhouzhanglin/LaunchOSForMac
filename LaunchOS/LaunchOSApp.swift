@@ -73,6 +73,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var keyMonitor: Any?
     var longPressWorkItem: DispatchWorkItem?
     var dragMonitor: Timer?
+    /// 拖动翻页的距离阈值（点）：拖过这个距离就立即翻页。
+    private static let pageFlipThreshold: CGFloat = 34
+
     var pressStart: CGPoint?
     var pressTime: Date = .distantPast
     var pressOnIcon = false
@@ -229,7 +232,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .longPress:
             return
         case .pageDrag:
-            if pageDragAllowed { store.pageDragOffset = dx }
+            if pageDragAllowed {
+                // 拖够距离就立即翻页，并把当前位置作为新基准，继续拖可连续翻页。
+                if abs(dx) > Self.pageFlipThreshold {
+                    store.changePage(dx < 0 ? 1 : -1)
+                    pressStart = current
+                    withAnimation(.easeOut(duration: 0.22)) {
+                        store.pageDragOffset = 0
+                    }
+                } else {
+                    store.pageDragOffset = dx
+                }
+            }
             return
         case .iconDrag:
             store.updateManualDrag()
@@ -263,7 +277,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if interaction == .iconDrag { store.finishManualDrag() }
         // 兜底：不管最终判定为哪种交互，页面位移都要还原。
         if store.pageDragOffset != 0 {
-            withAnimation(.easeInOut(duration: 0.32)) {
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.9)) {
                 store.pageDragOffset = 0
             }
         }
@@ -308,14 +322,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func finishPageDrag() {
         guard isPageDragging else { return }
-        let dx = store.pageDragOffset
-        let threshold = max(36, (NSScreen.main?.frame.width ?? 2560) * 0.05)
-        if dx < -threshold {
-            store.changePage(1)
-        } else if dx > threshold {
-            store.changePage(-1)
+        // 翻页已在拖动过程中完成，这里只把残余位移弹回原位。
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
+            store.pageDragOffset = 0
         }
-        // 位移归零统一由 endPress 处理。
     }
 
     /// 拖拽应用靠近屏幕边缘时自动翻页，带节流与超时兜底。
