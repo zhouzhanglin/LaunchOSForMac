@@ -35,10 +35,10 @@ enum DeleteBadgeMetrics {
         max(18, min(iconSide * 0.24, 26))
     }
 
-    /// 按钮相对图标左上角的贴角位移：按钮左上角与图标左上角基本重合，
-    /// 圆心因此压在角点上，与经典启动台的角标位置一致。
+    /// 按钮相对图标左上角的贴角位移，按图标边长计算：
+    /// 图标越大越往内收一点，抵消圆角与图标自带的透明留白，圆心压在角点上。
     static func outset(for iconSide: CGFloat) -> CGFloat {
-        size(for: iconSide) * 0.25
+        iconSide * 0.01
     }
 }
 

@@ -73,8 +73,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var keyMonitor: Any?
     var longPressWorkItem: DispatchWorkItem?
     var dragMonitor: Timer?
-    /// 拖动翻页的距离阈值（点）：拖过这个距离就立即翻页。
-    private static let pageFlipThreshold: CGFloat = 34
+    /// 拖动翻页的基础距离阈值（点）。
+    private static let pageFlipThreshold: CGFloat = 68
+    /// 每多拖一秒，阈值额外增加的点数：慢速拖动需要更大的位移才翻页。
+    private static let pageFlipThresholdPerSecond: CGFloat = 300
 
     var pressStart: CGPoint?
     var pressTime: Date = .distantPast
@@ -82,6 +84,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var pressEntryID: String?
     var pageDragAllowed = false
     var isPageDragging = false
+    /// 页面拖动开始移动的时刻，用于按拖动快慢调整翻页阈值。
+    var pageDragStartedAt: Date = .distantPast
+    var lastPageDragMoveAt: Date = .distantPast
     var interaction: MouseInteraction = .idle
     var lastAutoPage: Date = .distantPast
     var preferencesObserver: NSObjectProtocol?
@@ -233,16 +238,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         case .pageDrag:
             if pageDragAllowed {
-                // 拖够距离就立即翻页，并把当前位置作为新基准，继续拖可连续翻页。
-                if abs(dx) > Self.pageFlipThreshold {
-                    store.changePage(dx < 0 ? 1 : -1)
-                    pressStart = current
-                    withAnimation(.easeOut(duration: 0.22)) {
-                        store.pageDragOffset = 0
-                    }
-                } else {
-                    store.pageDragOffset = dx
+                // 拖动过程中只跟手移动，是否翻页等鼠标松开时再判断。
+                let now = Date()
+                // 停顿超过 0.15s 视为重新开始拖动，翻页阈值重新计时。
+                if now.timeIntervalSince(lastPageDragMoveAt) > 0.15 {
+                    pageDragStartedAt = now
                 }
+                lastPageDragMoveAt = now
+                store.pageDragOffset = dx
             }
             return
         case .iconDrag:
@@ -257,6 +260,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if pageDragAllowed, abs(dx) > 8, abs(dx) > abs(dy) {
                 interaction = .pageDrag
                 isPageDragging = true
+                pageDragStartedAt = Date()
+                lastPageDragMoveAt = pageDragStartedAt
                 store.pageDragOffset = dx
             }
             return
@@ -277,7 +282,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if interaction == .iconDrag { store.finishManualDrag() }
         // 兜底：不管最终判定为哪种交互，页面位移都要还原。
         if store.pageDragOffset != 0 {
-            withAnimation(.spring(response: 0.34, dampingFraction: 0.9)) {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.95)) {
                 store.pageDragOffset = 0
             }
         }
@@ -322,8 +327,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func finishPageDrag() {
         guard isPageDragging else { return }
-        // 翻页已在拖动过程中完成，这里只把残余位移弹回原位。
-        withAnimation(.spring(response: 0.32, dampingFraction: 0.9)) {
+        // 鼠标松开时才判断是否翻页：位移超过阈值就翻，否则弹回原位。
+        // 拖得越久（越慢）需要的距离越大，快速轻甩更容易翻页。
+        let dx = store.pageDragOffset
+        let duration = Date().timeIntervalSince(pageDragStartedAt)
+        let threshold = Self.pageFlipThreshold
+            + CGFloat(min(max(duration, 0), 2.5)) * Self.pageFlipThresholdPerSecond
+        if dx < -threshold {
+            store.changePage(1)
+        } else if dx > threshold {
+            store.changePage(-1)
+        }
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.95)) {
             store.pageDragOffset = 0
         }
     }

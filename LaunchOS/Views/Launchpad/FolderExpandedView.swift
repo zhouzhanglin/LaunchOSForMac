@@ -16,7 +16,7 @@ struct FolderExpandedView: View {
     /// 面板内的应用图标与主网格图标保持同样大小。
     private var iconSide: CGFloat { store.iconSide }
     private var cellWidth: CGFloat { iconSide + 14 }
-    private var cellHeight: CGFloat { iconSide + 9 + 30 }
+    private var cellHeight: CGFloat { iconSide + 34 }
     private let panelPadding: CGFloat = 28
     private let titleHeight: CGFloat = 34
     private let titleGap: CGFloat = 14
@@ -192,7 +192,7 @@ struct FolderExpandedView: View {
     }
 
     private func folderApp(_ app: AppItem) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 0) {
             ZStack(alignment: .topLeading) {
                 Image(nsImage: store.icons.image(for: app.path))
                     .resizable()
@@ -218,11 +218,13 @@ struct FolderExpandedView: View {
                 store.launch(app)
             }
             Text(app.displayName)
-                .font(.system(size: 11.5, weight: .medium, design: .rounded))
+                .font(.system(size: 12.5, weight: .medium, design: .rounded))
                 .foregroundStyle(.white)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
-                .frame(width: cellWidth - 10, height: 30, alignment: .top)
+                .frame(width: cellWidth - 10, height: 34, alignment: .top)
+                // 与主网格一致：按图标边长比例抵消图标自带的透明留白。
+                .offset(y: -iconSide * 0.05)
         }
         .frame(width: cellWidth, height: cellHeight)
         .deleteModeWobble(store.isDeleteMode)

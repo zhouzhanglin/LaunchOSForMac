@@ -41,6 +41,9 @@ struct LaunchpadRootView: View {
                         )
                     )
                     .animation(.easeInOut(duration: 0.22), value: store.expandedFolderID)
+                    // 透明度为 0 的网格仍会参与命中测试，展开/收起动画期间必须彻底禁用交互，
+                    // 否则点击会穿透到后面的应用图标。
+                    .allowsHitTesting(store.expandedFolder == nil && !store.isFolderCollapsing)
 
                     Spacer(minLength: 4)
 

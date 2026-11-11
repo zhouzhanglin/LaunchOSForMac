@@ -55,7 +55,7 @@ struct AppIconCell: View {
     }
 
     var body: some View {
-        VStack(spacing: 9) {
+        VStack(spacing: 0) {
             ZStack(alignment: .topLeading) {
                 Image(nsImage: store.icons.image(for: app.path))
                     .resizable()
@@ -122,12 +122,14 @@ struct AppIconCell: View {
 
             if showName {
                 Text(app.displayName)
-                    .font(.system(size: 12.5, weight: .medium, design: .rounded))
+                    .font(.system(size: 13.5, weight: .medium, design: .rounded))
                     .foregroundStyle(.white)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
                     .shadow(color: .black.opacity(0.7), radius: 3, x: 0, y: 1)
-                    .frame(width: side + 8, height: 32, alignment: .top)
+                    .frame(width: side + 8, height: 34, alignment: .top)
+                    // 图标图片自带一圈透明留白，按边长比例上提名称，抵消视觉间距。
+                    .offset(y: -side * 0.05)
             }
         }
         .padding(.vertical, 4)
