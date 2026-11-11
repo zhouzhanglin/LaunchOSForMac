@@ -231,8 +231,8 @@ struct PagedGridView: View {
             }
         }
         .offset(x: -CGFloat(store.currentPage) * size.width + store.pageDragOffset)
-        // 弹簧曲线让翻页有惯性感，比固定时长更贴近系统启动台。
-        .animation(.spring(response: 0.42, dampingFraction: 0.88), value: store.currentPage)
+        // 弹簧曲线让翻页有惯性感；阻尼接近临界，缓慢收住，不会显得突兀。
+        .animation(.spring(response: 0.62, dampingFraction: 0.95), value: store.currentPage)
         .frame(width: size.width, height: size.height, alignment: .leading)
         .clipped()
     }
@@ -247,7 +247,7 @@ struct PageIndicator: View {
                 Circle()
                     .fill(index == store.currentPage ? Color.white : Color.white.opacity(0.34))
                     .frame(width: index == store.currentPage ? 8 : 6, height: index == store.currentPage ? 8 : 6)
-                    .animation(.easeInOut(duration: 0.32), value: store.currentPage)
+                    .animation(.easeInOut(duration: 0.45), value: store.currentPage)
                     .onTapGesture { store.setCurrentPage(index) }
             }
         }
