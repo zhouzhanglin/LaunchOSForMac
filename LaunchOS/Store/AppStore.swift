@@ -874,7 +874,7 @@ final class AppStore: ObservableObject {
         dropTargetID = nil
         dropIntent = .none
 
-        dragPreview.size = currentIconSide()
+        dragPreview.size = iconSide
         if let appID = appIDForEntry(entryID), let app = appByID[appID] {
             dragPreview.image = icons.image(for: app.path)
             dragPreview.title = app.displayName
@@ -886,7 +886,9 @@ final class AppStore: ObservableObject {
     }
 
     /// 按当前网格的实际布局反推出图标边长，与页面上的图标保持一致。
-    private func currentIconSide() -> CGFloat {
+    /// 当前网格图标的边长（按网格实际布局反推）。
+    /// 文件夹展开面板里的图标直接使用它，尺寸与主网格完全相同。
+    var iconSide: CGFloat {
         guard gridFrame.width > 0, gridFrame.height > 0 else { return 96 }
         let cols = max(1, preferences.columns)
         let rows = max(1, preferences.rows)

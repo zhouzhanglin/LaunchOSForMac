@@ -30,7 +30,7 @@ struct FolderCell: View {
                 )
 
                 miniGrid
-                    .padding(side * 0.14)
+                    .padding(side * 0.07)
                     // 展开时小图标与名称淡出，只留背景形状参与放大过渡。
                     .opacity(store.expandedFolder?.id == entry.id ? 0 : 1)
             }
@@ -81,10 +81,11 @@ struct FolderCell: View {
 
     private var miniGrid: some View {
         let apps = entry.folder.flatMap { store.apps(in: $0) } ?? []
-        let mini: CGFloat = side * 0.22
+        let mini: CGFloat = side * 0.27
+        let gap: CGFloat = side * 0.05
         return LazyVGrid(
-            columns: Array(repeating: GridItem(.fixed(mini), spacing: side * 0.055), count: 3),
-            spacing: side * 0.055
+            columns: Array(repeating: GridItem(.fixed(mini), spacing: gap), count: 3),
+            spacing: gap
         ) {
             ForEach(apps.prefix(9)) { app in
                 Image(nsImage: store.icons.image(for: app.path))
@@ -94,6 +95,6 @@ struct FolderCell: View {
                     .cornerRadius(mini * 0.22)
             }
         }
-        .frame(width: side * 0.78, height: side * 0.78)
+        .frame(width: side * 0.86, height: side * 0.86)
     }
 }

@@ -11,9 +11,12 @@ struct FolderExpandedView: View {
     @FocusState private var titleFocused: Bool
 
     private let columnCount = 7
-    private let cellWidth: CGFloat = 118
-    private let cellHeight: CGFloat = 118
     private let gridSpacing: CGFloat = 18
+
+    /// 面板内的应用图标与主网格图标保持同样大小。
+    private var iconSide: CGFloat { store.iconSide }
+    private var cellWidth: CGFloat { iconSide + 14 }
+    private var cellHeight: CGFloat { iconSide + 9 + 30 }
     private let panelPadding: CGFloat = 28
     private let titleHeight: CGFloat = 34
     private let titleGap: CGFloat = 14
@@ -195,19 +198,19 @@ struct FolderExpandedView: View {
                     .resizable()
                     .interpolation(.high)
                     .aspectRatio(contentMode: .fit)
-                    .frame(width: 72, height: 72)
+                    .frame(width: iconSide, height: iconSide)
                     .shadow(color: .black.opacity(0.28), radius: 6, x: 0, y: 3)
 
                 // 删除角标：与主网格同一套定位规则。
                 if store.isDeleteMode && AppActions.isDeletable(app, preferences: store.preferences) {
-                    DeleteBadge(app: app, size: DeleteBadgeMetrics.size(for: 72))
+                    DeleteBadge(app: app, size: DeleteBadgeMetrics.size(for: iconSide))
                         .offset(
-                            x: -DeleteBadgeMetrics.outset(for: 72),
-                            y: -DeleteBadgeMetrics.outset(for: 72)
+                            x: -DeleteBadgeMetrics.outset(for: iconSide),
+                            y: -DeleteBadgeMetrics.outset(for: iconSide)
                         )
                 }
             }
-            .frame(width: 72, height: 72)
+            .frame(width: iconSide, height: iconSide)
             // 点击区域只覆盖图标本身，名称文字不再响应点击。
             .contentShape(Rectangle())
             .onTapGesture {
