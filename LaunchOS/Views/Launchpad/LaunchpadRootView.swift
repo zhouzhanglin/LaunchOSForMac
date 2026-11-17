@@ -78,7 +78,8 @@ struct LaunchpadRootView: View {
         }
         .ignoresSafeArea()
         .opacity(store.overlayPresented ? 1 : 0)
-        .scaleEffect(store.overlayPresented ? 1 : 0.95)
+        // 打开：从大尺寸缩小到屏幕大小并渐显；关闭：从屏幕大小放大并渐隐消失。
+        .scaleEffect(store.overlayPresented ? 1 : 1.08)
         .animation(.spring(response: 0.30, dampingFraction: 0.88), value: store.overlayPresented)
         .onAppear { searchFocused = true }
         .onPreferenceChange(IconFramePreferenceKey.self) { frames in
