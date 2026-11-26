@@ -26,6 +26,14 @@ final class DragPreviewState: ObservableObject {
     @Published var size: CGFloat = 96
 }
 
+/// 翻页拖拽的实时位移。单独作为 ObservableObject，
+/// 让高频位移只重绘翻页容器（PagedGridView），不唤醒每个图标 cell。
+@MainActor
+final class PageScrollState: ObservableObject {
+    /// 页面空白区横向滑动时的实时位移。
+    @Published var offset: CGFloat = 0
+}
+
 /// 全应用唯一可变状态入口：视图只读取状态并调用意图方法，不直接访问磁盘或系统 API。
 @MainActor
 final class AppStore: ObservableObject {
@@ -68,10 +76,13 @@ final class AppStore: ObservableObject {
     @Published var gridFrame: CGRect = .zero
     /// 各图标在窗口中的精确矩形，用于拖拽命中与展开动画。
     @Published var iconFrames: [String: CGRect] = [:]
-    /// 页面空白区横向滑动时的实时位移（旁路事件监听驱动）。
-    @Published var pageDragOffset: CGFloat = 0
 
     let dragPreview = DragPreviewState()
+    /// 翻页位移独立成对象，避免高频更新触发全网格重绘。
+    let pageScroll = PageScrollState()
+    /// 翻页拖拽是否进行中。普通属性（非 @Published）：只供 frame 上报回调旁路读取，
+    /// 不参与视图刷新，避免拖拽状态翻转唤醒整棵视图树。
+    var isPageDragging = false
     private var manualDragEntryID: String?
     private var lastAutoPageAt: Date = .distantPast
     var dragStartedAt: Date = .distantPast

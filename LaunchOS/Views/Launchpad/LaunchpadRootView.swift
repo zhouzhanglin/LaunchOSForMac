@@ -83,7 +83,9 @@ struct LaunchpadRootView: View {
         .animation(.spring(response: 0.30, dampingFraction: 0.88), value: store.overlayPresented)
         .onAppear { searchFocused = true }
         .onPreferenceChange(IconFramePreferenceKey.self) { frames in
-            // 记录每个图标的精确矩形，拖拽命中与展开动画都依赖它。
+            // 翻页/图标拖拽期间，图标矩形每帧都在变，写回 @Published 会二次唤醒整棵视图树。
+            // 拖拽命中用的是按下瞬间缓存的矩形，因此这段时间冻结采集；松手后下一帧恢复。
+            guard !store.isPageDragging, !store.isDraggingItem else { return }
             store.iconFrames = frames
         }
         .onReceive(NotificationCenter.default.publisher(for: .launchOSOverlayShown)) { _ in
@@ -149,6 +151,7 @@ struct LaunchpadRootView: View {
             }
         } else if store.preferences.browseMode == .paged {
             PagedGridView(
+                pageScroll: store.pageScroll,
                 pages: store.visiblePages,
                 size: size
             )
@@ -212,6 +215,8 @@ struct LaunchpadRootView: View {
 
 struct PagedGridView: View {
     @EnvironmentObject private var store: AppStore
+    /// 翻页位移独立观察：高频 offset 变化只重绘本容器，不唤醒每个图标 cell。
+    @ObservedObject var pageScroll: PageScrollState
     let pages: [[GridEntry]]
     let size: CGSize
 
@@ -234,7 +239,7 @@ struct PagedGridView: View {
                 .frame(width: size.width, height: size.height)
             }
         }
-        .offset(x: -CGFloat(store.currentPage) * size.width + store.pageDragOffset)
+        .offset(x: -CGFloat(store.currentPage) * size.width + pageScroll.offset)
         // 弹簧曲线让翻页有惯性感；阻尼接近临界，缓慢收住，不会显得突兀。
         .animation(.spring(response: 0.62, dampingFraction: 0.95), value: store.currentPage)
         .frame(width: size.width, height: size.height, alignment: .leading)

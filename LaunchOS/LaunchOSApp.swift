@@ -83,7 +83,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var pressOnIcon = false
     var pressEntryID: String?
     var pageDragAllowed = false
-    var isPageDragging = false
     /// 页面拖动开始移动的时刻，用于按拖动快慢调整翻页阈值。
     var pageDragStartedAt: Date = .distantPast
     var lastPageDragMoveAt: Date = .distantPast
@@ -216,7 +215,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         pageDragAllowed = overlay.isVisible
             && store.expandedFolderID == nil
             && entryID == nil
-        isPageDragging = false
+        store.isPageDragging = false
         // 长按只在图标上启动；空白处长按不进入删除模式。
         if entryID != nil { scheduleDeleteModeLongPress(for: press) }
     }
@@ -245,7 +244,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     pageDragStartedAt = now
                 }
                 lastPageDragMoveAt = now
-                store.pageDragOffset = dx
+                store.pageScroll.offset = dx
             }
             return
         case .iconDrag:
@@ -259,10 +258,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !pressOnIcon {
             if pageDragAllowed, abs(dx) > 8, abs(dx) > abs(dy) {
                 interaction = .pageDrag
-                isPageDragging = true
+                store.isPageDragging = true
                 pageDragStartedAt = Date()
                 lastPageDragMoveAt = pageDragStartedAt
-                store.pageDragOffset = dx
+                store.pageScroll.offset = dx
             }
             return
         }
@@ -281,9 +280,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if interaction == .pageDrag { finishPageDrag() }
         if interaction == .iconDrag { store.finishManualDrag() }
         // 兜底：不管最终判定为哪种交互，页面位移都要还原。
-        if store.pageDragOffset != 0 {
+        if store.pageScroll.offset != 0 {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.95)) {
-                store.pageDragOffset = 0
+                store.pageScroll.offset = 0
             }
         }
         resetPressState()
@@ -315,7 +314,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         pressEntryID = nil
         pressOnIcon = false
         pageDragAllowed = false
-        isPageDragging = false
+        store.isPageDragging = false
         interaction = .idle
     }
 
@@ -326,10 +325,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func finishPageDrag() {
-        guard isPageDragging else { return }
+        guard store.isPageDragging else { return }
         // 鼠标松开时才判断是否翻页：位移超过阈值就翻，否则弹回原位。
         // 拖得越久（越慢）需要的距离越大，快速轻甩更容易翻页。
-        let dx = store.pageDragOffset
+        let dx = store.pageScroll.offset
         let duration = Date().timeIntervalSince(pageDragStartedAt)
         let threshold = Self.pageFlipThreshold
             + CGFloat(min(max(duration, 0), 2.5)) * Self.pageFlipThresholdPerSecond
@@ -339,7 +338,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             store.changePage(-1)
         }
         withAnimation(.spring(response: 0.5, dampingFraction: 0.95)) {
-            store.pageDragOffset = 0
+            store.pageScroll.offset = 0
         }
     }
 
@@ -349,9 +348,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 // 鼠标已松开但页面位移仍有残留时强制还原（mouseUp 丢失的兜底）。
-                if NSEvent.pressedMouseButtons & 1 == 0, self.store.pageDragOffset != 0 {
+                if NSEvent.pressedMouseButtons & 1 == 0, self.store.pageScroll.offset != 0 {
                     withAnimation(.easeInOut(duration: 0.32)) {
-                        self.store.pageDragOffset = 0
+                        self.store.pageScroll.offset = 0
                     }
                 }
                 guard self.store.isDraggingItem, self.overlay.isVisible else { return }
