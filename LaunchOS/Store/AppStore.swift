@@ -121,6 +121,11 @@ final class AppStore: ObservableObject {
                 self?.objectWillChange.send()
             }
         }
+        // 复制中的应用刚被扫描到时可能连 Info.plist 都读不全，名称只能暂用文件名；
+        // 图标资源就绪后重新扫描一次，把名称、bundle id 等补全。
+        icons.onBundleReady = { [weak self] _ in
+            Task { await self?.refresh() }
+        }
     }
 
     // MARK: - 生命周期
@@ -152,6 +157,9 @@ final class AppStore: ObservableObject {
         let generation = refreshGeneration
         isLoading = true
         let scanned = await scanner.scan(customDirectories: preferences.customDirectories)
+        guard generation == refreshGeneration else { return }
+        // 先为存量应用发起图标加载，再让视图出现，避免第一屏先显示占位图再等一个稳定窗口。
+        await icons.prime(scanned.map(\.path))
         guard generation == refreshGeneration else { return }
         merge(scanned)
         isLoading = false
