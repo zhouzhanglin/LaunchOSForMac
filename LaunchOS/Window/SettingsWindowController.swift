@@ -21,7 +21,7 @@ final class SettingsWindowController {
                 backing: .buffered,
                 defer: false
             )
-            window.title = "LaunchOS 设置"
+            window.title = L("set.title")
             window.titlebarAppearsTransparent = true
             window.isReleasedWhenClosed = false
             window.minSize = NSSize(width: 900, height: 560)

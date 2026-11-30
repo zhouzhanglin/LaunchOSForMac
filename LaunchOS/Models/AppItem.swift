@@ -9,9 +9,9 @@ enum AppSource: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .system: "系统应用"
-        case .user: "应用程序"
-        case .custom: "自定义目录"
+        case .system: L("enum.sysapps")
+        case .user: L("enum.apps")
+        case .custom: L("enum.custom")
         }
     }
 }

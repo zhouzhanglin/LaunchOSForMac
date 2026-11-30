@@ -514,7 +514,7 @@ final class AppStore: ObservableObject {
     /// 仅由 UI 完成二次确认后调用；删除只走废纸篓。
     func moveToTrash(_ app: AppItem) throws {
         try actions.moveToTrash(app, customDirectories: preferences.customDirectories)
-        statusMessage = "「\(app.displayName)」已移到废纸篓，可从废纸篓恢复"
+        statusMessage = String(format: L("sta.trashed"), app.displayName)
         Task { await refresh() }
     }
 

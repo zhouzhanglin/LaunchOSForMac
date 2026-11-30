@@ -229,11 +229,11 @@ struct FolderExpandedView: View {
         .frame(width: cellWidth, height: cellHeight)
         .deleteModeWobble(store.isDeleteMode)
         .contextMenu {
-            Button("打开") { store.launch(app) }
-            Button("移出文件夹") {
+            Button(L("act.open")) { store.launch(app) }
+            Button(L("lp.removefolder")) {
                 store.removeFromFolder(appID: app.id, folderEntryID: entry.id)
             }
-            Button("在 Finder 中显示") { store.revealInFinder(app) }
+            Button(L("act.finder")) { store.revealInFinder(app) }
         }
     }
 
@@ -242,7 +242,7 @@ struct FolderExpandedView: View {
         HStack(spacing: 0) {
             Spacer(minLength: 0)
             if editing {
-                TextField("文件夹名称", text: $draft)
+                TextField(L("lp.foldername"), text: $draft)
                     .textFieldStyle(.plain)
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white)
@@ -258,7 +258,7 @@ struct FolderExpandedView: View {
                 Button {
                     beginEditing()
                 } label: {
-                    Text(folder?.name ?? "文件夹")
+                    Text(folder?.name ?? L("lp.folder"))
                         .font(.system(size: 22, weight: .semibold, design: .rounded))
                         .foregroundStyle(.white)
                 }

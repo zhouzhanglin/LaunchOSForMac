@@ -16,7 +16,7 @@ struct HotKeyRecorderView: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: state.recording ? "waveform" : "keyboard")
-                    Text(state.recording ? "请按下快捷键（Esc 取消）" : self.currentLabel)
+                    Text(state.recording ? L("key.record") : self.currentLabel)
                         .font(.system(size: 12.5, weight: .semibold, design: .rounded))
                 }
                 .frame(width: 232)
@@ -24,7 +24,7 @@ struct HotKeyRecorderView: View {
             .buttonStyle(.borderedProminent)
             .tint(state.recording ? .orange : .accentColor)
 
-            Button("恢复 F4") {
+            Button(L("key.f4.restore")) {
                 store.updatePreferences {
                     $0.hotKeyKeyCode = 0x76
                     $0.hotKeyModifiers = 0

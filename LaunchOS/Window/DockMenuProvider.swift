@@ -6,7 +6,7 @@ enum DockMenuProvider {
         let menu = NSMenu()
 
         let open = NSMenuItem(
-            title: "打开启动台",
+            title: L("act.openlp"),
             action: #selector(AppDelegate.toggleLaunchpad(_:)),
             keyEquivalent: ""
         )
@@ -14,7 +14,7 @@ enum DockMenuProvider {
         menu.addItem(open)
 
         let settings = NSMenuItem(
-            title: "设置…",
+            title: L("act.settings"),
             action: #selector(AppDelegate.openSettingsWindow(_:)),
             keyEquivalent: ""
         )
@@ -24,7 +24,7 @@ enum DockMenuProvider {
         menu.addItem(.separator())
 
         let quit = NSMenuItem(
-            title: "退出 LaunchOS",
+            title: L("act.quit"),
             action: #selector(AppDelegate.quitLaunchOS(_:)),
             keyEquivalent: ""
         )

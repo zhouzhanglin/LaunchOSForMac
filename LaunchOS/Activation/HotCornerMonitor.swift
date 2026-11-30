@@ -24,7 +24,7 @@ final class HotCornerMonitor {
             return
         }
         armed = true
-        onPermissionHint("触发角已启用；若与系统「触发角」设置冲突，请在系统设置中调整。")
+        onPermissionHint(L("sta.cornerhint"))
         timer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.check() }
         }

@@ -19,11 +19,11 @@ private enum SettingsTab: String, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .general: "通用"
-        case .appearance: "外观"
-        case .layout: "布局"
-        case .shortcuts: "快捷键"
-        case .management: "应用管理"
+        case .general: L("tab.gen")
+        case .appearance: L("tab.appear")
+        case .layout: L("tab.layout")
+        case .shortcuts: L("tab.keys")
+        case .management: L("tab.mgr")
         }
     }
     var icon: String {
@@ -39,6 +39,7 @@ private enum SettingsTab: String, CaseIterable, Identifiable, Hashable {
 
 struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
+    @ObservedObject private var localization = LocalizationManager.shared
     @State private var tab: SettingsTab = {
         let arguments = CommandLine.arguments
         if let index = arguments.firstIndex(of: "--settings-tab"),
@@ -106,9 +107,9 @@ struct SettingsView: View {
             .frame(width: 40, height: 40)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("LaunchOS 设置")
+                Text(L("set.title"))
                     .font(.system(size: 19, weight: .semibold, design: .rounded))
-                Text("把熟悉的启动台带回 Mac")
+                Text(L("set.subtitle"))
                     .font(.system(size: 11.5))
                     .foregroundStyle(.secondary)
             }
@@ -116,7 +117,7 @@ struct SettingsView: View {
             Button {
                 store.onShowOverlay?()
             } label: {
-                Label("打开启动台", systemImage: "arrow.up.right.square")
+                Label(L("act.openlp"), systemImage: "arrow.up.right.square")
             }
             .buttonStyle(.borderedProminent)
         }
@@ -125,9 +126,9 @@ struct SettingsView: View {
     private var statusBar: some View {
         HStack(spacing: 10) {
             Circle().fill(Color.green).frame(width: 7, height: 7)
-            Text("已发现 \(store.apps.count) 个应用")
+            Text(String(format: L("bar.apps"), store.apps.count))
             if let date = store.lastRefresh {
-                Text("最后刷新 \(date, format: .dateTime.hour().minute().second())")
+                Text("\(L("bar.refreshed")) \(date, format: .dateTime.hour().minute().second())")
                     .foregroundStyle(.secondary)
             }
             Spacer()
@@ -147,22 +148,37 @@ struct SettingsView: View {
 
 private struct GeneralSettingsView: View {
     @EnvironmentObject private var store: AppStore
+    @ObservedObject private var localization = LocalizationManager.shared
 
     var body: some View {
         ScrollView {
             Form {
-                Section("启动与关闭") {
-                    LabeledContent("菜单栏图标") {
-                        Text("常驻菜单栏，随时唤起启动台").foregroundStyle(.secondary)
+                Section(L("gen.lang")) {
+                    Picker(L("gen.lang"), selection: Binding(
+                        get: { LocalizationManager.shared.language },
+                        set: { LocalizationManager.shared.setLanguage($0) }
+                    )) {
+                        ForEach(AppLanguage.allCases) { Text($0.title).tag($0) }
                     }
-                    Toggle("记住上次浏览的页面", isOn: prefBinding(store, \.rememberPage))
-                    Picker("显示位置", selection: prefBinding(store, \.screenStrategy)) {
-                        ForEach(ScreenStrategy.allCases) { Text($0.title).tag($0) }
-                    }
+                    .id(localization.language)
+                    Text(L("gen.lang.desc"))
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(.secondary)
                 }
 
-                Section("应用来源") {
-                    Text("默认扫描 /Applications、~/Applications 与 /System/Applications；安装或删除应用后自动刷新。")
+                Section(L("gen.startup")) {
+                    LabeledContent(L("gen.menubar")) {
+                        Text(L("gen.menubar.desc")).foregroundStyle(.secondary)
+                    }
+                    Toggle(L("gen.remember"), isOn: prefBinding(store, \.rememberPage))
+                    Picker(L("gen.display"), selection: prefBinding(store, \.screenStrategy)) {
+                        ForEach(ScreenStrategy.allCases) { Text($0.title).tag($0) }
+                    }
+                    .id(localization.language)
+                }
+
+                Section(L("gen.sources")) {
+                    Text(L("gen.sources.desc"))
                         .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
                     ForEach(store.preferences.customDirectories, id: \.self) { path in
@@ -183,8 +199,8 @@ private struct GeneralSettingsView: View {
                         }
                     }
                     HStack {
-                        Button("添加目录…") { addDirectory() }
-                        Button("重新扫描") { Task { await store.refresh(calculateSizes: true) } }
+                        Button(L("gen.addfolder")) { addDirectory() }
+                        Button(L("act.rescan")) { Task { await store.refresh(calculateSizes: true) } }
                     }
                 }
             }
@@ -198,8 +214,8 @@ private struct GeneralSettingsView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "添加"
-        panel.message = "选择包含 .app 的目录"
+        panel.prompt = L("act.add")
+        panel.message = L("gen.pickdir")
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }
             Task { @MainActor in
@@ -211,34 +227,36 @@ private struct GeneralSettingsView: View {
 
 private struct AppearanceSettingsView: View {
     @EnvironmentObject private var store: AppStore
+    @ObservedObject private var localization = LocalizationManager.shared
 
     var body: some View {
         ScrollView {
             Form {
-                Section("主题") {
-                    Picker("外观", selection: prefBinding(store, \.appearance)) {
+                Section(L("app.theme")) {
+                    Picker(L("tab.appear"), selection: prefBinding(store, \.appearance)) {
                         ForEach(AppearanceMode.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    Text("启动台背景会跟随主题调整明暗，图标始终使用系统原始图标。")
+                    .id(localization.language)
+                    Text(L("app.theme.desc"))
                         .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
                 }
-                Section("背景") {
+                Section(L("app.bg")) {
                     Slider(value: prefBinding(store, \.blurStrength), in: 0...1) {
-                        Text("壁纸模糊强度")
+                        Text(L("app.blur"))
                     } minimumValueLabel: {
-                        Text("清晰").font(.system(size: 10)).foregroundStyle(.secondary)
+                        Text(L("app.blur.clear")).font(.system(size: 10)).foregroundStyle(.secondary)
                     } maximumValueLabel: {
-                        Text("柔和").font(.system(size: 10)).foregroundStyle(.secondary)
+                        Text(L("app.blur.soft")).font(.system(size: 10)).foregroundStyle(.secondary)
                     }
-                    Text("使用系统壁纸作为背景，叠加半透明玻璃材质与渐变遮罩。")
+                    Text(L("app.bg.desc"))
                         .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
                 }
-                Section("名称") {
-                    Toggle("显示应用名称", isOn: prefBinding(store, \.showAppNames))
-                    Toggle("显示文件夹名称", isOn: prefBinding(store, \.showFolderNames))
+                Section(L("app.names")) {
+                    Toggle(L("app.names.app"), isOn: prefBinding(store, \.showAppNames))
+                    Toggle(L("app.names.folder"), isOn: prefBinding(store, \.showFolderNames))
                 }
             }
             .formStyle(.grouped)
@@ -249,51 +267,54 @@ private struct AppearanceSettingsView: View {
 
 private struct LayoutSettingsView: View {
     @EnvironmentObject private var store: AppStore
+    @ObservedObject private var localization = LocalizationManager.shared
 
     var body: some View {
         ScrollView {
             Form {
-                Section("网格") {
+                Section(L("lay.grid")) {
                     Stepper(value: prefBinding(store, \.columns), in: 4...14) {
-                        Text("每页列数：\(store.preferences.columns)")
+                        Text(String(format: L("lay.cols"), store.preferences.columns))
                     }
                     Stepper(value: prefBinding(store, \.rows), in: 2...10) {
-                        Text("每页行数：\(store.preferences.rows)")
+                        Text(String(format: L("lay.rows"), store.preferences.rows))
                     }
-                    LabeledContent("每页容量") {
-                        Text("\(store.preferences.pageSize) 项").foregroundStyle(.secondary)
+                    LabeledContent(L("lay.cap")) {
+                        Text(String(format: L("lay.cap.n"), store.preferences.pageSize)).foregroundStyle(.secondary)
                     }
                     Slider(value: prefBinding(store, \.iconSizeScale), in: 0.5...1.0, step: 0.05) {
-                        Text("图标大小：\(Int(store.preferences.iconSizeScale * 100))%")
+                        Text(String(format: L("lay.iconsize"), Int(store.preferences.iconSizeScale * 100)))
                     }
-                    Text("改变行列后布局会重新分页，拖放排序的结果仍会保留。")
+                    Text(L("lay.grid.desc"))
                         .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
                 }
-                Section("图标间隔") {
+                Section(L("lay.spacing")) {
                     Slider(value: prefBinding(store, \.iconHorizontalSpacing), in: 4...40, step: 1) {
-                        Text("横向间距：\(Int(store.preferences.iconHorizontalSpacing)) pt")
+                        Text(String(format: L("lay.spacing.h"), Int(store.preferences.iconHorizontalSpacing)))
                     }
                     Slider(value: prefBinding(store, \.iconVerticalSpacing), in: 0...32, step: 1) {
-                        Text("纵向间距：\(Int(store.preferences.iconVerticalSpacing)) pt")
+                        Text(String(format: L("lay.spacing.v"), Int(store.preferences.iconVerticalSpacing)))
                     }
-                    Text("调整每页图标之间的横竖留白，图标尺寸会按可用空间自动适配。")
+                    Text(L("lay.spacing.desc"))
                         .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
                 }
-                Section("浏览与排序") {
-                    Picker("浏览模式", selection: prefBinding(store, \.browseMode)) {
+                Section(L("lay.browse")) {
+                    Picker(L("lay.browsemode"), selection: prefBinding(store, \.browseMode)) {
                         ForEach(BrowseMode.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    Picker("排序方式", selection: prefBinding(store, \.sortMode)) {
+                    .id(localization.language)
+                    Picker(L("lay.sortby"), selection: prefBinding(store, \.sortMode)) {
                         ForEach(SortMode.allCases) { Text($0.title).tag($0) }
                     }
-                    Toggle("反转滚动翻页方向", isOn: prefBinding(store, \.pageScrollReversed))
-                    Text("默认向下滚 / 向左滑为下一页，与经典启动台一致；若与你的设备习惯相反可打开上面的开关。")
+                    .id(localization.language)
+                    Toggle(L("lay.reverse"), isOn: prefBinding(store, \.pageScrollReversed))
+                    Text(L("lay.reverse.desc"))
                         .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
-                    Text("手动排序下可拖拽整理、叠放创建文件夹；其他排序方式会按规则实时重排。")
+                    Text(L("lay.sort.desc"))
                         .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
                 }
@@ -306,40 +327,42 @@ private struct LayoutSettingsView: View {
 
 private struct ShortcutSettingsView: View {
     @EnvironmentObject private var store: AppStore
+    @ObservedObject private var localization = LocalizationManager.shared
 
     var body: some View {
         ScrollView {
             Form {
-                Section("全局快捷键") {
-                    Toggle("启用自定义快捷键", isOn: prefBinding(store, \.hotKeyEnabled))
+                Section(L("key.global")) {
+                    Toggle(L("key.custom"), isOn: prefBinding(store, \.hotKeyEnabled))
                     HotKeyRecorderView()
-                    Toggle("同时接管 F4 键", isOn: prefBinding(store, \.f4Enabled))
-                    Text("通过系统 Carbon 热键注册，无需辅助功能权限。若与系统或其他应用冲突，请更换组合键。")
+                    Toggle(L("key.f4"), isOn: prefBinding(store, \.f4Enabled))
+                    Text(L("key.global.desc"))
                         .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
                 }
-                Section("触发角") {
-                    Toggle("启用触发角", isOn: prefBinding(store, \.hotCornerEnabled))
-                    Picker("触发位置", selection: prefBinding(store, \.hotCorner)) {
+                Section(L("key.corner")) {
+                    Toggle(L("key.corner.on"), isOn: prefBinding(store, \.hotCornerEnabled))
+                    Picker(L("key.corner.pos"), selection: prefBinding(store, \.hotCorner)) {
                         ForEach(HotCorner.allCases) { Text($0.title).tag($0) }
                     }
                     .disabled(!store.preferences.hotCornerEnabled)
-                    Text("鼠标移到所选屏幕角落即可切换启动台；基于鼠标位置检测，不需要额外权限。")
+                    .id(localization.language)
+                    Text(L("key.corner.desc"))
                         .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
                 }
-                Section("状态") {
-                    LabeledContent("热键注册") {
+                Section(L("key.status")) {
+                    LabeledContent(L("key.status.reg")) {
                         Text(store.hotKeyStatus)
-                            .foregroundStyle(store.hotKeyStatus.hasPrefix("冲突") ? .orange : .secondary)
+                            .foregroundStyle(store.hotKeyStatus.hasPrefix(L("sta.conflict")) ? .orange : .secondary)
                     }
                     if let hint = store.permissionHint {
-                        LabeledContent("提示") {
+                        LabeledContent(L("key.status.hint")) {
                             Text(hint).foregroundStyle(.orange)
                         }
                     }
-                    LabeledContent("其他入口") {
-                        Text("菜单栏图标、Dock 右键菜单、点击 Dock 图标")
+                    LabeledContent(L("key.status.entry")) {
+                        Text(L("key.status.entry.desc"))
                             .foregroundStyle(.secondary)
                     }
                 }

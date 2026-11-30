@@ -10,7 +10,7 @@ struct SearchBarView: View {
                 .font(.system(size: 18, weight: .medium))
                 .foregroundStyle(.white.opacity(0.86))
 
-            TextField("搜索应用", text: $store.query)
+            TextField(L("lp.search"), text: $store.query)
                 .textFieldStyle(.plain)
                 .font(.system(size: 17, weight: .medium, design: .rounded))
                 .foregroundStyle(.white)

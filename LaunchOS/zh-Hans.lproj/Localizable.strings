@@ -1,0 +1,167 @@
+/* Settings */
+"tab.gen" = "通用";
+"tab.appear" = "外观";
+"tab.layout" = "布局";
+"tab.keys" = "快捷键";
+"tab.mgr" = "应用管理";
+"set.title" = "LaunchOS 设置";
+"set.subtitle" = "把熟悉的启动台带回 Mac";
+"act.openlp" = "打开启动台";
+"bar.apps" = "已发现 %lld 个应用";
+"bar.refreshed" = "最后刷新";
+
+/* General */
+"gen.startup" = "启动与关闭";
+"gen.menubar" = "菜单栏图标";
+"gen.menubar.desc" = "常驻菜单栏，随时唤起启动台";
+"gen.remember" = "记住上次浏览的页面";
+"gen.display" = "显示位置";
+"gen.sources" = "应用来源";
+"gen.sources.desc" = "默认扫描 /Applications、~/Applications 与 /System/Applications；安装或删除应用后自动刷新。";
+"gen.addfolder" = "添加目录…";
+"act.rescan" = "重新扫描";
+"act.add" = "添加";
+"gen.pickdir" = "选择包含 .app 的目录";
+"gen.lang" = "界面语言";
+"gen.lang.desc" = "选择设置与菜单的显示语言，切换后立即生效。";
+
+/* Appearance */
+"app.theme" = "主题";
+"app.theme.desc" = "启动台背景会跟随主题调整明暗，图标始终使用系统原始图标。";
+"app.bg" = "背景";
+"app.blur" = "壁纸模糊强度";
+"app.blur.clear" = "清晰";
+"app.blur.soft" = "柔和";
+"app.bg.desc" = "使用系统壁纸作为背景，叠加半透明玻璃材质与渐变遮罩。";
+"app.names" = "名称";
+"app.names.app" = "显示应用名称";
+"app.names.folder" = "显示文件夹名称";
+
+/* Layout */
+"lay.grid" = "网格";
+"lay.cols" = "每页列数：%d";
+"lay.rows" = "每页行数：%d";
+"lay.cap" = "每页容量";
+"lay.cap.n" = "%d 项";
+"lay.iconsize" = "图标大小：%d%%";
+"lay.grid.desc" = "改变行列后布局会重新分页，拖放排序的结果仍会保留。";
+"lay.spacing" = "图标间隔";
+"lay.spacing.h" = "横向间距：%d pt";
+"lay.spacing.v" = "纵向间距：%d pt";
+"lay.spacing.desc" = "调整每页图标之间的横竖留白，图标尺寸会按可用空间自动适配。";
+"lay.browse" = "浏览与排序";
+"lay.browsemode" = "浏览模式";
+"lay.sortby" = "排序方式";
+"lay.reverse" = "反转滚动翻页方向";
+"lay.reverse.desc" = "默认向下滚 / 向左滑为下一页，与经典启动台一致；若与你的设备习惯相反可打开上面的开关。";
+"lay.sort.desc" = "手动排序下可拖拽整理、叠放创建文件夹；其他排序方式会按规则实时重排。";
+
+/* Shortcuts */
+"key.global" = "全局快捷键";
+"key.custom" = "启用自定义快捷键";
+"key.f4" = "同时接管 F4 键";
+"key.global.desc" = "通过系统 Carbon 热键注册，无需辅助功能权限。若与系统或其他应用冲突，请更换组合键。";
+"key.corner" = "触发角";
+"key.corner.on" = "启用触发角";
+"key.corner.pos" = "触发位置";
+"key.corner.desc" = "鼠标移到所选屏幕角落即可切换启动台；基于鼠标位置检测，不需要额外权限。";
+"key.status" = "状态";
+"key.status.reg" = "热键注册";
+"key.status.hint" = "提示";
+"key.status.entry" = "其他入口";
+"key.status.entry.desc" = "菜单栏图标、Dock 右键菜单、点击 Dock 图标";
+"key.record" = "请按下快捷键（Esc 取消）";
+"key.f4.restore" = "恢复 F4";
+
+/* Enum titles */
+"enum.hpaging" = "横向分页";
+"enum.vscroll" = "纵向滚动";
+"enum.system" = "跟随系统";
+"enum.light" = "浅色";
+"enum.dark" = "深色";
+"enum.manual" = "手动排序";
+"enum.byname" = "按名称";
+"enum.bydate" = "按添加日期";
+"enum.byopen" = "按最近打开";
+"enum.byfreq" = "按使用频率";
+"enum.off" = "关闭";
+"enum.tl" = "左上角";
+"enum.tr" = "右上角";
+"enum.bl" = "左下角";
+"enum.br" = "右下角";
+"enum.main" = "主显示器";
+"enum.active" = "当前活动显示器";
+"enum.pointer" = "鼠标所在显示器";
+"enum.allbyname" = "全部应用（按名称）";
+"enum.recent" = "最近使用";
+"enum.zh" = "简体中文";
+"enum.en" = "英文";
+"enum.sysapps" = "系统应用";
+"enum.apps" = "应用程序";
+"enum.custom" = "自定义目录";
+
+/* App management */
+"mgr.all" = "全部应用";
+"enum.visible" = "显示中";
+"enum.hidden" = "已隐藏";
+"mgr.rename" = "重命名应用";
+"mgr.dispname" = "显示名称";
+"act.save" = "保存";
+"mgr.restore" = "恢复默认";
+"act.cancel" = "取消";
+"mgr.rename.desc" = "仅修改启动台中的显示名称与搜索别名，不会改动应用本体。";
+"mgr.trash" = "移到废纸篓";
+"mgr.trash.desc" = "「%@」将被移到废纸篓，可随时恢复；不会清理偏好设置或缓存。";
+"mgr.fail" = "操作未完成";
+"act.ok" = "好";
+"mgr.search" = "搜索名称或 Bundle ID";
+"mgr.filter" = "筛选";
+"mgr.col.app" = "应用";
+"mgr.col.src" = "来源";
+"mgr.col.size" = "大小";
+"mgr.col.date" = "添加日期";
+"mgr.col.open" = "最后打开";
+"act.open" = "打开";
+"mgr.rename.ell" = "重命名…";
+"mgr.unhide" = "恢复显示";
+"mgr.hide" = "隐藏应用";
+"mgr.trash.ell" = "移到废纸篓…";
+"mgr.empty" = "没有符合条件的应用";
+"mgr.count" = "共 %lld 个应用 · 已选 %lld 个";
+"act.finder" = "在 Finder 中显示";
+"mgr.hide.sel" = "隐藏所选";
+"mgr.hint" = "隐藏的应用可在「已隐藏」筛选中恢复；系统内置应用受保护，不能卸载。点击列标题可排序。";
+
+/* Dynamic status */
+"sta.unreg" = "未注册";
+"sta.off" = "未启用";
+"sta.nokeyhandler" = "无法安装键盘事件处理器";
+"sta.conflict" = "冲突";
+"sta.reg" = "已注册";
+"sta.cornerhint" = "触发角已启用；若与系统「触发角」设置冲突，请在系统设置中调整。";
+"sta.trashed" = "「%@」已移到废纸篓，可从废纸篓恢复。";
+/* Launchpad */
+"lp.newfolder" = "新建文件夹";
+"lp.movefolder" = "移到文件夹";
+"lp.nofolder.desc" = "暂无文件夹（把应用拖到另一个应用上可创建）";
+"lp.hide.seln" = "隐藏所选 (%lld)";
+"lp.merge" = "合并为文件夹";
+"lp.movesel" = "将所选移入文件夹";
+"lp.nofolder" = "暂无文件夹";
+"lp.openfolder" = "打开文件夹";
+"lp.dissolve" = "解散文件夹";
+"lp.hideinside" = "隐藏其中应用";
+"lp.selectall" = "全选";
+"lp.rescan" = "重新扫描应用";
+"act.settings" = "设置…";
+"act.quit" = "退出 LaunchOS";
+"lp.folder" = "文件夹";
+"lp.removefolder" = "移出文件夹";
+"lp.foldername" = "文件夹名称";
+"lp.trash.msg" = "应用会被移到废纸篓，可随时恢复；不会删除偏好设置或缓存。";
+"lp.noresult" = "没有找到「%@」";
+"lp.search.desc" = "支持中文全拼、拼音首字母、英文名与别名";
+"lp.search" = "搜索应用";
+"lp.title" = "启动台";
+"lp.tip" = "LaunchOS 启动台";
+"lp.apps" = "应用";

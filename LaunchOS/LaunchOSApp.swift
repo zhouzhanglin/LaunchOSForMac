@@ -130,7 +130,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func refreshActivation(preferences: Preferences) {
-        store.hotKeyStatus = hotKeys?.register(preferences: preferences) ?? "未启用"
+        store.hotKeyStatus = hotKeys?.register(preferences: preferences) ?? L("sta.off")
         hotCorner?.update(enabled: preferences.hotCornerEnabled, corner: preferences.hotCorner)
         statusBar.rebuildMenu(target: self)
     }

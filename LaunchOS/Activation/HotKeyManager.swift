@@ -28,8 +28,8 @@ final class HotKeyManager {
     @discardableResult
     func register(preferences: Preferences) -> String {
         unregister()
-        guard preferences.hotKeyEnabled || preferences.f4Enabled else { return "未启用" }
-        guard installHandler() else { return "无法安装键盘事件处理器" }
+        guard preferences.hotKeyEnabled || preferences.f4Enabled else { return L("sta.off") }
+        guard installHandler() else { return L("sta.nokeyhandler") }
 
         observer = NotificationCenter.default.addObserver(
             forName: .launchOSHotKey,
@@ -66,9 +66,9 @@ final class HotKeyManager {
             }
         }
 
-        if labels.isEmpty && conflicts.isEmpty { return "未启用" }
-        if conflicts.isEmpty { return "已注册 " + labels.joined(separator: " / ") }
-        return "冲突：" + conflicts.joined(separator: " / ") + (labels.isEmpty ? "" : "（已注册 \(labels.joined(separator: " / "))）")
+        if labels.isEmpty && conflicts.isEmpty { return L("sta.off") }
+        if conflicts.isEmpty { return L("sta.reg") + " " + labels.joined(separator: " / ") }
+        return L("sta.conflict") + "：" + conflicts.joined(separator: " / ") + (labels.isEmpty ? "" : "（" + L("sta.reg") + " " + labels.joined(separator: " / ") + "）")
     }
 
     func unregister() {

@@ -41,7 +41,7 @@ struct AppIconCell: View {
             VStack(spacing: 5) {
                 Image(systemName: "folder.badge.plus")
                     .font(.system(size: side * 0.28, weight: .medium))
-                Text("新建文件夹")
+                Text(L("lp.newfolder"))
                     .font(.system(size: 10, weight: .semibold, design: .rounded))
             }
             .foregroundStyle(.white)

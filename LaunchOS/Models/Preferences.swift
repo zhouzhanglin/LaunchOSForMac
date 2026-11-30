@@ -5,7 +5,7 @@ enum BrowseMode: String, Codable, CaseIterable, Identifiable {
     case scroll
 
     var id: String { rawValue }
-    var title: String { self == .paged ? "横向分页" : "纵向滚动" }
+    var title: String { self == .paged ? L("enum.hpaging") : L("enum.vscroll") }
 }
 
 enum AppearanceMode: String, Codable, CaseIterable, Identifiable {
@@ -16,9 +16,9 @@ enum AppearanceMode: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .system: "跟随系统"
-        case .light: "浅色"
-        case .dark: "深色"
+        case .system: L("enum.system")
+        case .light: L("enum.light")
+        case .dark: L("enum.dark")
         }
     }
 }
@@ -33,11 +33,11 @@ enum SortMode: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .manual: "手动排序"
-        case .name: "按名称"
-        case .dateAdded: "按添加日期"
-        case .lastOpened: "按最近打开"
-        case .frequency: "按使用频率"
+        case .manual: L("enum.manual")
+        case .name: L("enum.byname")
+        case .dateAdded: L("enum.bydate")
+        case .lastOpened: L("enum.byopen")
+        case .frequency: L("enum.byfreq")
         }
     }
 }
@@ -52,11 +52,11 @@ enum HotCorner: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .none: "关闭"
-        case .topLeft: "左上角"
-        case .topRight: "右上角"
-        case .bottomLeft: "左下角"
-        case .bottomRight: "右下角"
+        case .none: L("enum.off")
+        case .topLeft: L("enum.tl")
+        case .topRight: L("enum.tr")
+        case .bottomLeft: L("enum.bl")
+        case .bottomRight: L("enum.br")
         }
     }
 }
@@ -69,9 +69,9 @@ enum ScreenStrategy: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .main: "主显示器"
-        case .active: "当前活动显示器"
-        case .pointer: "鼠标所在显示器"
+        case .main: L("enum.main")
+        case .active: L("enum.active")
+        case .pointer: L("enum.pointer")
         }
     }
 }
@@ -81,7 +81,7 @@ enum DockMenuMode: String, Codable, CaseIterable, Identifiable {
     case recent
 
     var id: String { rawValue }
-    var title: String { self == .all ? "全部应用（按名称）" : "最近使用" }
+    var title: String { self == .all ? L("enum.allbyname") : L("enum.recent") }
 }
 
 struct Preferences: Codable, Equatable {

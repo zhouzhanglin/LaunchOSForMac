@@ -12,8 +12,8 @@ final class StatusBarController {
     func setup(target: AnyObject) {
         self.target = target
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.image = NSImage(systemSymbolName: "square.grid.3x3.fill", accessibilityDescription: "启动台")
-        item.button?.toolTip = "LaunchOS 启动台"
+        item.button?.image = NSImage(systemSymbolName: "square.grid.3x3.fill", accessibilityDescription: L("lp.title"))
+        item.button?.toolTip = L("lp.tip")
         item.button?.target = target
         item.button?.action = #selector(AppDelegate.toggleLaunchpad(_:))
         item.behavior = [.removalAllowed, .terminationOnRemoval]
@@ -23,14 +23,14 @@ final class StatusBarController {
 
     func rebuildMenu(target: AnyObject) {
         let menu = NSMenu()
-        let open = NSMenuItem(title: "打开启动台", action: #selector(AppDelegate.toggleLaunchpad(_:)), keyEquivalent: "")
+        let open = NSMenuItem(title: L("act.openlp"), action: #selector(AppDelegate.toggleLaunchpad(_:)), keyEquivalent: "")
         open.target = target
         menu.addItem(open)
 
         menu.addItem(.separator())
         let apps = Array(store.dockMenuApps().prefix(8))
         if !apps.isEmpty {
-            let heading = NSMenuItem(title: "应用", action: nil, keyEquivalent: "")
+            let heading = NSMenuItem(title: L("lp.apps"), action: nil, keyEquivalent: "")
             heading.isEnabled = false
             menu.addItem(heading)
             for app in apps {
@@ -43,12 +43,12 @@ final class StatusBarController {
             menu.addItem(.separator())
         }
 
-        let settings = NSMenuItem(title: "设置…", action: #selector(AppDelegate.openSettingsWindow(_:)), keyEquivalent: ",")
+        let settings = NSMenuItem(title: L("act.settings"), action: #selector(AppDelegate.openSettingsWindow(_:)), keyEquivalent: ",")
         settings.keyEquivalentModifierMask = .command
         settings.target = target
         menu.addItem(settings)
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "退出 LaunchOS", action: #selector(AppDelegate.quitLaunchOS(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: L("act.quit"), action: #selector(AppDelegate.quitLaunchOS(_:)), keyEquivalent: "q")
         quit.target = target
         menu.addItem(quit)
         item?.menu = menu

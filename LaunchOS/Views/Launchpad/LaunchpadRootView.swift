@@ -96,23 +96,23 @@ struct LaunchpadRootView: View {
             guard let id = newValue, let app = store.appByID[id] else { return }
             renameText = app.displayName
         }
-        .alert("重命名应用", isPresented: renameBinding, presenting: store.pendingRenameAppID) { appID in
-            TextField("显示名称", text: $renameText)
-            Button("保存") {
+        .alert(L("mgr.rename"), isPresented: renameBinding, presenting: store.pendingRenameAppID) { appID in
+            TextField(L("mgr.dispname"), text: $renameText)
+            Button(L("act.save")) {
                 store.setAlias(renameText, for: appID)
                 store.pendingRenameAppID = nil
             }
-            Button("恢复默认") {
+            Button(L("mgr.restore")) {
                 store.setAlias(nil, for: appID)
                 store.pendingRenameAppID = nil
             }
-            Button("取消", role: .cancel) { store.pendingRenameAppID = nil }
+            Button(L("act.cancel"), role: .cancel) { store.pendingRenameAppID = nil }
         } message: { _ in
-            Text("仅修改启动台中的显示名称与搜索别名，不会改动应用本体。")
+            Text(L("mgr.rename.desc"))
         }
-        .alert("移到废纸篓", isPresented: trashBinding, presenting: store.pendingTrashAppID) { appID in
-            Button("取消", role: .cancel) { store.pendingTrashAppID = nil }
-            Button("移到废纸篓", role: .destructive) {
+        .alert(L("mgr.trash"), isPresented: trashBinding, presenting: store.pendingTrashAppID) { appID in
+            Button(L("act.cancel"), role: .cancel) { store.pendingTrashAppID = nil }
+            Button(L("mgr.trash"), role: .destructive) {
                 guard let app = store.appByID[appID] else { return }
                 do {
                     try store.moveToTrash(app)
@@ -122,7 +122,7 @@ struct LaunchpadRootView: View {
                 store.pendingTrashAppID = nil
             }
         } message: { _ in
-            Text("应用会被移到废纸篓，可随时恢复；不会删除偏好设置或缓存。")
+            Text(L("lp.trash.msg"))
         }
     }
 
@@ -134,10 +134,10 @@ struct LaunchpadRootView: View {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 42, weight: .light))
                         .foregroundStyle(.white.opacity(0.55))
-                    Text("没有找到「\(store.query)」")
+                    Text(String(format: L("lp.noresult"), store.query))
                         .font(.system(size: 17, weight: .medium, design: .rounded))
                         .foregroundStyle(.white.opacity(0.8))
-                    Text("支持中文全拼、拼音首字母、英文名与别名")
+                    Text(L("lp.search.desc"))
                         .font(.system(size: 12))
                         .foregroundStyle(.white.opacity(0.5))
                 }

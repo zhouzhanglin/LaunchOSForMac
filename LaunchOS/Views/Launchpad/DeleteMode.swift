@@ -65,7 +65,7 @@ struct DeleteBadge: View {
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .help("移到废纸篓")
+        .help(L("mgr.trash"))
     }
 }
 

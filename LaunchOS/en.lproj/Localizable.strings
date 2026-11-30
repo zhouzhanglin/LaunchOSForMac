@@ -1,0 +1,167 @@
+/* Settings */
+"tab.gen" = "General";
+"tab.appear" = "Appearance";
+"tab.layout" = "Layout";
+"tab.keys" = "Shortcuts";
+"tab.mgr" = "App Management";
+"set.title" = "LaunchOS Settings";
+"set.subtitle" = "Bring the familiar Launchpad back to Mac";
+"act.openlp" = "Open Launchpad";
+"bar.apps" = "%lld apps found";
+"bar.refreshed" = "Last refreshed";
+
+/* General */
+"gen.startup" = "Startup & Shutdown";
+"gen.menubar" = "Menu Bar Icon";
+"gen.menubar.desc" = "Always in the menu bar, ready to open Launchpad";
+"gen.remember" = "Remember last viewed page";
+"gen.display" = "Display on";
+"gen.sources" = "App Sources";
+"gen.sources.desc" = "Scans /Applications, ~/Applications and /System/Applications by default; refreshes automatically when apps are installed or removed.";
+"gen.addfolder" = "Add Folder...";
+"act.rescan" = "Rescan";
+"act.add" = "Add";
+"gen.pickdir" = "Choose a folder containing .app bundles";
+"gen.lang" = "Interface Language";
+"gen.lang.desc" = "Choose the display language of the settings and menus. Changes take effect immediately.";
+
+/* Appearance */
+"app.theme" = "Theme";
+"app.theme.desc" = "The Launchpad background follows the theme; app icons always use the original system icons.";
+"app.bg" = "Background";
+"app.blur" = "Wallpaper Blur";
+"app.blur.clear" = "Clear";
+"app.blur.soft" = "Soft";
+"app.bg.desc" = "Uses the system wallpaper as the background with translucent glass and a gradient overlay.";
+"app.names" = "Names";
+"app.names.app" = "Show App Names";
+"app.names.folder" = "Show Folder Names";
+
+/* Layout */
+"lay.grid" = "Grid";
+"lay.cols" = "Columns per page: %d";
+"lay.rows" = "Rows per page: %d";
+"lay.cap" = "Items per page";
+"lay.cap.n" = "%d items";
+"lay.iconsize" = "Icon size: %d%%";
+"lay.grid.desc" = "Changing columns or rows repaginates the layout; drag-and-drop order is preserved.";
+"lay.spacing" = "Icon Spacing";
+"lay.spacing.h" = "Horizontal spacing: %d pt";
+"lay.spacing.v" = "Vertical spacing: %d pt";
+"lay.spacing.desc" = "Adjusts the horizontal and vertical whitespace between icons; icon size adapts to the available space.";
+"lay.browse" = "Browsing & Sorting";
+"lay.browsemode" = "Browse Mode";
+"lay.sortby" = "Sort By";
+"lay.reverse" = "Reverse scroll paging direction";
+"lay.reverse.desc" = "By default, scroll down / swipe left goes to the next page, like the classic Launchpad; turn on the switch above if it feels reversed on your device.";
+"lay.sort.desc" = "In manual mode you can drag to rearrange and stack into folders; other sort modes rearrange automatically.";
+
+/* Shortcuts */
+"key.global" = "Global Shortcuts";
+"key.custom" = "Enable custom shortcut";
+"key.f4" = "Also take over F4";
+"key.global.desc" = "Registered through Carbon hotkeys, no accessibility permission required. If it conflicts with the system or another app, choose a different combination.";
+"key.corner" = "Hot Corner";
+"key.corner.on" = "Enable hot corner";
+"key.corner.pos" = "Corner";
+"key.corner.desc" = "Move the pointer to a chosen screen corner to toggle Launchpad; based on pointer position, no extra permission required.";
+"key.status" = "Status";
+"key.status.reg" = "Hotkey Registration";
+"key.status.hint" = "Hint";
+"key.status.entry" = "Other Entry Points";
+"key.status.entry.desc" = "Menu bar icon, Dock right-click menu, Dock icon click";
+"key.record" = "Press a shortcut (Esc to cancel)";
+"key.f4.restore" = "Restore F4";
+
+/* Enum titles */
+"enum.hpaging" = "Horizontal Paging";
+"enum.vscroll" = "Vertical Scrolling";
+"enum.system" = "Follow System";
+"enum.light" = "Light";
+"enum.dark" = "Dark";
+"enum.manual" = "Manual";
+"enum.byname" = "By Name";
+"enum.bydate" = "By Date Added";
+"enum.byopen" = "By Recently Opened";
+"enum.byfreq" = "By Usage Frequency";
+"enum.off" = "Off";
+"enum.tl" = "Top Left";
+"enum.tr" = "Top Right";
+"enum.bl" = "Bottom Left";
+"enum.br" = "Bottom Right";
+"enum.main" = "Main Display";
+"enum.active" = "Active Display";
+"enum.pointer" = "Display with Pointer";
+"enum.allbyname" = "All Apps (by Name)";
+"enum.recent" = "Recently Used";
+"enum.zh" = "Chinese";
+"enum.en" = "English";
+"enum.sysapps" = "System Apps";
+"enum.apps" = "Applications";
+"enum.custom" = "Custom Folder";
+
+/* App management */
+"mgr.all" = "All Apps";
+"enum.visible" = "Visible";
+"enum.hidden" = "Hidden";
+"mgr.rename" = "Rename App";
+"mgr.dispname" = "Display Name";
+"act.save" = "Save";
+"mgr.restore" = "Restore Default";
+"act.cancel" = "Cancel";
+"mgr.rename.desc" = "Only the display name and search alias in Launchpad are changed; the app itself is not modified.";
+"mgr.trash" = "Move to Trash";
+"mgr.trash.desc" = "\"%@\" will be moved to Trash and can be restored at any time; preferences and caches are not removed.";
+"mgr.fail" = "Operation Failed";
+"act.ok" = "OK";
+"mgr.search" = "Search name or Bundle ID";
+"mgr.filter" = "Filter";
+"mgr.col.app" = "App";
+"mgr.col.src" = "Source";
+"mgr.col.size" = "Size";
+"mgr.col.date" = "Date Added";
+"mgr.col.open" = "Last Opened";
+"act.open" = "Open";
+"mgr.rename.ell" = "Rename...";
+"mgr.unhide" = "Unhide";
+"mgr.hide" = "Hide App";
+"mgr.trash.ell" = "Move to Trash...";
+"mgr.empty" = "No matching apps";
+"mgr.count" = "%lld apps | %lld selected";
+"act.finder" = "Show in Finder";
+"mgr.hide.sel" = "Hide Selected";
+"mgr.hint" = "Hidden apps can be restored with the Hidden filter; built-in system apps are protected and cannot be uninstalled. Click column headers to sort.";
+
+/* Dynamic status */
+"sta.unreg" = "Not Registered";
+"sta.off" = "Disabled";
+"sta.nokeyhandler" = "Cannot install keyboard event handler";
+"sta.conflict" = "Conflict";
+"sta.reg" = "Registered";
+"sta.cornerhint" = "Hot corner is enabled. If it conflicts with the system Hot Corners settings, adjust it in System Settings.";
+"sta.trashed" = "\"%@\" was moved to Trash and can be restored from there.";
+/* Launchpad */
+"lp.newfolder" = "New Folder";
+"lp.movefolder" = "Move to Folder";
+"lp.nofolder.desc" = "No folders yet (drag an app onto another app to create one)";
+"lp.hide.seln" = "Hide Selected (%lld)";
+"lp.merge" = "Merge into Folder";
+"lp.movesel" = "Move Selection to Folder";
+"lp.nofolder" = "No folders yet";
+"lp.openfolder" = "Open Folder";
+"lp.dissolve" = "Dissolve Folder";
+"lp.hideinside" = "Hide Apps Inside";
+"lp.selectall" = "Select All";
+"lp.rescan" = "Rescan Apps";
+"act.settings" = "Settings...";
+"act.quit" = "Quit LaunchOS";
+"lp.folder" = "Folder";
+"lp.removefolder" = "Remove from Folder";
+"lp.foldername" = "Folder Name";
+"lp.trash.msg" = "Apps in Trash can be restored at any time; preferences and caches are not deleted.";
+"lp.noresult" = "No results for \"%@\"";
+"lp.search.desc" = "Supports full pinyin, pinyin initials, English names and aliases";
+"lp.search" = "Search Apps";
+"lp.title" = "Launchpad";
+"lp.tip" = "LaunchOS Launchpad";
+"lp.apps" = "Apps";

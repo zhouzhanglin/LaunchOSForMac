@@ -21,7 +21,7 @@ struct FolderCell: View {
                 .frame(width: side + 12, height: side + 12)
 
             if showName {
-                Text(entry.folder?.name ?? "文件夹")
+                Text(entry.folder?.name ?? L("lp.folder"))
                     .font(.system(size: 13.5, weight: .medium, design: .rounded))
                     .foregroundStyle(.white)
                     .lineLimit(2)

@@ -10,15 +10,16 @@ enum ManagementFilter: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .all: "全部应用"
-        case .visible: "显示中"
-        case .hidden: "已隐藏"
+        case .all: L("mgr.all")
+        case .visible: L("enum.visible")
+        case .hidden: L("enum.hidden")
         }
     }
 }
 
 struct AppManagementView: View {
     @EnvironmentObject private var store: AppStore
+    @ObservedObject private var localization = LocalizationManager.shared
     @State private var query = ""
     @State private var filter: ManagementFilter = .all
     @State private var selection: Set<String> = []
@@ -66,40 +67,40 @@ struct AppManagementView: View {
             hint
         }
         .padding(20)
-        .alert("重命名应用", isPresented: Binding(
+        .alert(L("mgr.rename"), isPresented: Binding(
             get: { renameTarget != nil },
             set: { if !$0 { renameTarget = nil } }
         ), presenting: renameTarget) { app in
-            TextField("显示名称", text: $renameText)
-            Button("保存") {
+            TextField(L("mgr.dispname"), text: $renameText)
+            Button(L("act.save")) {
                 store.setAlias(renameText, for: app.id)
                 renameTarget = nil
             }
-            Button("恢复默认") {
+            Button(L("mgr.restore")) {
                 store.setAlias(nil, for: app.id)
                 renameTarget = nil
             }
-            Button("取消", role: .cancel) { renameTarget = nil }
+            Button(L("act.cancel"), role: .cancel) { renameTarget = nil }
         } message: { _ in
-            Text("仅修改启动台中的显示名称与搜索别名，不会改动应用本体。")
+            Text(L("mgr.rename.desc"))
         }
-        .alert("移到废纸篓", isPresented: Binding(
+        .alert(L("mgr.trash"), isPresented: Binding(
             get: { trashTarget != nil },
             set: { if !$0 { trashTarget = nil } }
         ), presenting: trashTarget) { app in
-            Button("取消", role: .cancel) { trashTarget = nil }
-            Button("移到废纸篓", role: .destructive) {
+            Button(L("act.cancel"), role: .cancel) { trashTarget = nil }
+            Button(L("mgr.trash"), role: .destructive) {
                 performTrash(app)
                 trashTarget = nil
             }
         } message: { app in
-            Text("「\(app.displayName)」将被移到废纸篓，可随时恢复；不会清理偏好设置或缓存。")
+            Text(String(format: L("mgr.trash.desc"), app.displayName))
         }
-        .alert("操作未完成", isPresented: Binding(
+        .alert(L("mgr.fail"), isPresented: Binding(
             get: { errorMessage != nil },
             set: { if !$0 { errorMessage = nil } }
         )) {
-            Button("好", role: .cancel) {}
+            Button(L("act.ok"), role: .cancel) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -109,28 +110,29 @@ struct AppManagementView: View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
-            TextField("搜索名称或 Bundle ID", text: $query)
+            TextField(L("mgr.search"), text: $query)
                 .textFieldStyle(.roundedBorder)
                 .frame(maxWidth: 280)
 
-            Picker("筛选", selection: $filter) {
+            Picker(L("mgr.filter"), selection: $filter) {
                 ForEach(ManagementFilter.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
             .frame(width: 230)
+            .id(localization.language)
 
             Spacer()
             Button {
                 Task { await store.refresh(calculateSizes: true) }
             } label: {
-                Label("重新扫描", systemImage: "arrow.clockwise")
+                Label(L("act.rescan"), systemImage: "arrow.clockwise")
             }
         }
     }
 
     private var table: some View {
         Table(rows, selection: $selection, sortOrder: $sortOrder) {
-            TableColumn("应用", sortUsing: SortDescriptor(\AppItem.displayName)) { app in
+            TableColumn(L("mgr.col.app"), sortUsing: SortDescriptor(\AppItem.displayName)) { app in
                 HStack(spacing: 9) {
                     Image(nsImage: store.icons.image(for: app.path))
                         .resizable()
@@ -149,27 +151,27 @@ struct AppManagementView: View {
             }
             .width(min: 190, ideal: 250)
 
-            TableColumn("来源", sortUsing: SortDescriptor(\AppItem.sourceRaw)) { app in
+            TableColumn(L("mgr.col.src"), sortUsing: SortDescriptor(\AppItem.sourceRaw)) { app in
                 Text(app.source.title)
                     .font(.system(size: 11.5))
             }
             .width(min: 76, ideal: 90)
 
-            TableColumn("大小", sortUsing: SortDescriptor(\AppItem.fileSize)) { app in
+            TableColumn(L("mgr.col.size"), sortUsing: SortDescriptor(\AppItem.fileSize)) { app in
                 Text(app.formattedSize)
                     .font(.system(size: 11.5, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
             .width(min: 76, ideal: 88)
 
-            TableColumn("添加日期", sortUsing: SortDescriptor(\AppItem.addedDate)) { app in
+            TableColumn(L("mgr.col.date"), sortUsing: SortDescriptor(\AppItem.addedDate)) { app in
                 Text(app.addedDate, format: .dateTime.year().month().day())
                     .font(.system(size: 11.5))
                     .foregroundStyle(.secondary)
             }
             .width(min: 96, ideal: 112)
 
-            TableColumn("最后打开", sortUsing: SortDescriptor(\AppItem.lastOpenedTime)) { app in
+            TableColumn(L("mgr.col.open"), sortUsing: SortDescriptor(\AppItem.lastOpenedTime)) { app in
                 if let date = app.lastOpenedDate {
                     Text(date, format: .dateTime.month().day().hour().minute())
                         .font(.system(size: 11.5))
@@ -180,9 +182,9 @@ struct AppManagementView: View {
             }
             .width(min: 112, ideal: 128)
 
-            TableColumn("状态") { app in
+            TableColumn(L("key.status")) { app in
                 let hidden = Set(store.layout.hiddenAppIDs).contains(app.id)
-                Text(hidden ? "已隐藏" : "显示中")
+                Text(hidden ? L("enum.hidden") : L("enum.visible"))
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(hidden ? .orange : .green)
             }
@@ -190,21 +192,21 @@ struct AppManagementView: View {
 
             TableColumn("") { app in
                 Menu {
-                    Button("打开") { store.launch(app) }
-                    Button("在 Finder 中显示") { store.revealInFinder(app) }
+                    Button(L("act.open")) { store.launch(app) }
+                    Button(L("act.finder")) { store.revealInFinder(app) }
                     Divider()
-                    Button("重命名…") {
+                    Button(L("mgr.rename.ell")) {
                         renameTarget = app
                         renameText = app.displayName
                     }
                     if Set(store.layout.hiddenAppIDs).contains(app.id) {
-                        Button("恢复显示") { store.unhide([app.id]) }
+                        Button(L("mgr.unhide")) { store.unhide([app.id]) }
                     } else {
-                        Button("隐藏应用") { store.hide([app.id]) }
+                        Button(L("mgr.hide")) { store.hide([app.id]) }
                     }
                     if AppActions.canMoveToTrash(app, customDirectories: store.preferences.customDirectories) {
                         Divider()
-                        Button("移到废纸篓…", role: .destructive) { trashTarget = app }
+                        Button(L("mgr.trash.ell"), role: .destructive) { trashTarget = app }
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
@@ -221,7 +223,7 @@ struct AppManagementView: View {
                     Image(systemName: "tray")
                         .font(.system(size: 30))
                         .foregroundStyle(.tertiary)
-                    Text("没有符合条件的应用")
+                    Text(L("mgr.empty"))
                         .foregroundStyle(.secondary)
                 }
                 .padding()
@@ -232,16 +234,16 @@ struct AppManagementView: View {
 
     private var actionBar: some View {
         HStack(spacing: 10) {
-            Text("共 \(rows.count) 个应用 · 已选 \(selection.count) 个")
+            Text(String(format: L("mgr.count"), rows.count, selection.count))
                 .font(.system(size: 11.5))
                 .foregroundStyle(.secondary)
             Spacer()
-            Button("在 Finder 显示") {
+            Button(L("act.finder")) {
                 if let app = selectedApps.first { store.revealInFinder(app) }
             }
             .disabled(selection.count != 1)
 
-            Button("重命名…") {
+            Button(L("mgr.rename.ell")) {
                 if let app = selectedApps.first {
                     renameTarget = app
                     renameText = app.displayName
@@ -249,7 +251,7 @@ struct AppManagementView: View {
             }
             .disabled(selection.count != 1)
 
-            Button(allSelectedHidden ? "恢复显示" : "隐藏所选") {
+            Button(allSelectedHidden ? L("mgr.unhide") : L("mgr.hide.sel")) {
                 if allSelectedHidden {
                     store.unhide(Array(selection))
                 } else {
@@ -259,7 +261,7 @@ struct AppManagementView: View {
             }
             .disabled(selection.isEmpty)
 
-            Button("移到废纸篓…", role: .destructive) {
+            Button(L("mgr.trash.ell"), role: .destructive) {
                 trashTarget = selectedApps.first
             }
             .disabled(selection.count != 1 || !canTrashSelection)
@@ -275,7 +277,7 @@ struct AppManagementView: View {
     private var hint: some View {
         HStack(spacing: 6) {
             Image(systemName: "info.circle")
-            Text("隐藏的应用可在「已隐藏」筛选中恢复；系统内置应用受保护，不能卸载。点击列标题可排序。")
+            Text(L("mgr.hint"))
             Spacer()
         }
         .font(.system(size: 10.5))
