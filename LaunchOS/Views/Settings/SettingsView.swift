@@ -328,14 +328,33 @@ private struct LayoutSettingsView: View {
 private struct ShortcutSettingsView: View {
     @EnvironmentObject private var store: AppStore
     @ObservedObject private var localization = LocalizationManager.shared
+    /// 从系统设置返回时重新检测 F4 绑定。
+    @State private var hotKeyRevision = 0
+
+    private var systemF4Conflict: Bool {
+        _ = hotKeyRevision
+        return HotKeyManager.systemF4Occupied()
+    }
 
     var body: some View {
         ScrollView {
             Form {
                 Section(L("key.global")) {
-                    Toggle(L("key.custom"), isOn: prefBinding(store, \.hotKeyEnabled))
-                    HotKeyRecorderView()
-                    Toggle(L("key.f4"), isOn: prefBinding(store, \.f4Enabled))
+                    Toggle(L("key.f4"), isOn: prefBinding(store, \.hotKeyEnabled))
+                    if store.preferences.hotKeyEnabled && systemF4Conflict {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label(L("key.f4.warn"), systemImage: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.orange)
+                            Button(L("key.f4.openSettings")) {
+                                NSWorkspace.shared.open(
+                                    URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension")!
+                                )
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                        }
+                        .font(.system(size: 11.5))
+                    }
                     Text(L("key.global.desc"))
                         .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
@@ -369,6 +388,9 @@ private struct ShortcutSettingsView: View {
             }
             .formStyle(.grouped)
             .padding(.horizontal, 12)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            hotKeyRevision += 1
         }
     }
 }

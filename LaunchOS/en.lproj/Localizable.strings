@@ -57,10 +57,9 @@
 "lay.sort.desc" = "In manual mode you can drag to rearrange and stack into folders; other sort modes rearrange automatically.";
 
 /* Shortcuts */
-"key.global" = "Global Shortcuts";
-"key.custom" = "Enable custom shortcut";
-"key.f4" = "Also take over F4";
-"key.global.desc" = "Registered through Carbon hotkeys, no accessibility permission required. If it conflicts with the system or another app, choose a different combination.";
+"key.global" = "F4 Shortcut";
+"key.f4" = "Use F4 to show LaunchOS";
+"key.global.desc" = "Registers F4 as a global shortcut; no accessibility permission required. F4 must first be set as a standard function key in macOS.";
 "key.corner" = "Hot Corner";
 "key.corner.on" = "Enable hot corner";
 "key.corner.pos" = "Corner";
@@ -70,8 +69,6 @@
 "key.status.hint" = "Hint";
 "key.status.entry" = "Other Entry Points";
 "key.status.entry.desc" = "Menu bar icon, Dock right-click menu, Dock icon click";
-"key.record" = "Press a shortcut (Esc to cancel)";
-"key.f4.restore" = "Restore F4";
 
 /* Enum titles */
 "enum.hpaging" = "Horizontal Paging";
@@ -165,3 +162,5 @@
 "lp.title" = "Launchpad";
 "lp.tip" = "LaunchOS Launchpad";
 "lp.apps" = "Apps";
+"key.f4.warn" = "macOS treats F4 as the Launchpad / Show Apps function key, so LaunchOS never receives a normal F4. Open System Settings > Keyboard > Keyboard Shortcuts > Function Keys and enable \"Use F1, F2, etc. as standard function keys\".";
+"key.f4.openSettings" = "Open Keyboard Settings...";

@@ -27,7 +27,7 @@ A customizable Mac application launcher that brings back the familiar Launchpad 
 | 两种浏览模式：横向分页、纵向滚动 | Two browse modes: horizontal paging and vertical scrolling |
 | 支持中文全拼、拼音首字母、英文名与别名的即时搜索 | Instant search by full pinyin, pinyin initials, English name, or alias |
 | 拖拽整理排序，叠放图标创建文件夹 | Drag to rearrange; stack icons to create folders |
-| 全局自定义快捷键（默认 F4）与触发角 | Custom global hotkey (F4 by default) and hot corners |
+| 固定 F4 全局启动键与触发角 | Fixed F4 global hotkey and hot corners |
 | 隐藏应用、重命名显示名称、移到废纸篓 | Hide apps, rename display names, move apps to Trash |
 | 菜单栏、Dock 右键菜单、右键上下文菜单多入口 | Menu bar, Dock context menu, and right-click context menus |
 | 中英文界面，随时切换 | Chinese and English UI, switchable at any time |
@@ -77,7 +77,7 @@ A customizable Mac application launcher that brings back the familiar Launchpad 
 
 | 中文 | English |
 |---|---|
-| 全局快捷键（默认 F4，可在设置中修改） | Global hotkey (F4 by default, customizable in Settings) |
+| 按 F4 唤起（需先在 macOS 中将 F4 设为标准功能键） | Press F4 to open (enable standard function keys in macOS first) |
 | 菜单栏图标点击 | Click the menu bar icon |
 | Dock 图标右键菜单 → 打开启动台 | Dock icon right-click menu → Open Launchpad |
 | 触发角：鼠标移到选定屏幕角落（需在设置中开启） | Hot corner: move the pointer to the chosen screen corner (enable in Settings) |
@@ -119,7 +119,7 @@ Open Settings from the menu bar, the Dock context menu, or `⌘,`.
 | 通用 / General | 界面语言（跟随系统 / 简体中文 / English）、记住上次页面、显示位置、自定义应用扫描目录 | Interface language (System / 简体中文 / English), remember last page, display on screen, custom app directories |
 | 外观 / Appearance | 主题（跟随系统 / 浅色 / 深色）、壁纸模糊强度、是否显示应用与文件夹名称 | Theme (System / Light / Dark), wallpaper blur, show app and folder names |
 | 布局 / Layout | 每页行列数、图标大小与间距、浏览模式、排序方式、反转翻页方向 | Columns and rows per page, icon size and spacing, browse and sort modes, reverse paging |
-| 快捷键 / Shortcuts | 全局快捷键录制、F4 接管、触发角设置与状态 | Global hotkey recorder, F4 takeover, hot corner settings and status |
+| 快捷键 / Shortcuts | F4 启动键开关、标准功能键提示、触发角设置与状态 | F4 hotkey toggle, standard function key guidance, hot corner settings and status |
 | 应用管理 / App Management | 搜索筛选应用、重命名、隐藏/恢复、移到废纸篓、重新扫描 | Search and filter apps, rename, hide/unhide, move to Trash, rescan |
 
 > **语言 / Language**：在「通用 → 界面语言」中切换，立即生效。语言选项中的「简体中文」与「English」始终以各自语言显示，不受当前界面语言影响。
@@ -133,14 +133,14 @@ Open Settings from the menu bar, the Dock context menu, or `⌘,`.
 **中文**
 
 - **新安装的应用图标显示为禁止符号或通用图标？** 应用正在复制时系统会返回错误图标。LaunchOS 会等应用完整且稳定后再取图标，通常几秒内自动恢复正确；无需重启。
-- **快捷键无效？** 可能与系统或其他应用冲突。打开「设置 → 快捷键」查看「热键注册」状态，若显示冲突请更换组合键。
+- **F4 无效？** 先到「系统设置 → 键盘 → 键盘快捷键 → 功能键」勾选「将 F1、F2 等键用作标准功能键」，再注销并重新登录。若仍显示冲突，请查看「设置 → 快捷键」中的「热键注册」状态。
 - **找不到某个应用？** 确认它位于扫描目录中；可在「通用 → 应用来源」添加自定义目录并重新扫描。
 - **误删了应用？** 应用只是移到废纸篓，可随时从废纸篓恢复。
 
 **English**
 
 - **A newly installed app shows a generic or prohibited icon?** The system returns a wrong icon while the app is still being copied. LaunchOS waits until the bundle is complete and stable before requesting the icon; it usually corrects itself within a few seconds with no restart needed.
-- **The hotkey doesn't work?** It may conflict with the system or another app. Check **Hotkey Registration** in **Settings → Shortcuts**; if it shows a conflict, choose a different combination.
+- **F4 doesn't work?** In **System Settings → Keyboard → Keyboard Shortcuts → Function Keys**, enable **Use F1, F2, etc. as standard function keys**, then log out and back in. If it still shows a conflict, check **Hotkey Registration** in **Settings → Shortcuts**.
 - **Can't find an app?** Make sure it is in a scanned directory. Add a custom folder under **General → App Sources** and rescan.
 - **Deleted an app by accident?** Apps are only moved to Trash and can be restored from there at any time.
 

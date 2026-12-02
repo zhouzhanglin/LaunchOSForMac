@@ -57,10 +57,9 @@
 "lay.sort.desc" = "手动排序下可拖拽整理、叠放创建文件夹；其他排序方式会按规则实时重排。";
 
 /* Shortcuts */
-"key.global" = "全局快捷键";
-"key.custom" = "启用自定义快捷键";
-"key.f4" = "同时接管 F4 键";
-"key.global.desc" = "通过系统 Carbon 热键注册，无需辅助功能权限。若与系统或其他应用冲突，请更换组合键。";
+"key.global" = "F4 快捷键";
+"key.f4" = "使用 F4 显示 LaunchOS";
+"key.global.desc" = "将 F4 注册为全局快捷键，无需辅助功能权限。需要先在 macOS 中将 F4 设为标准功能键。";
 "key.corner" = "触发角";
 "key.corner.on" = "启用触发角";
 "key.corner.pos" = "触发位置";
@@ -70,8 +69,6 @@
 "key.status.hint" = "提示";
 "key.status.entry" = "其他入口";
 "key.status.entry.desc" = "菜单栏图标、Dock 右键菜单、点击 Dock 图标";
-"key.record" = "请按下快捷键（Esc 取消）";
-"key.f4.restore" = "恢复 F4";
 
 /* Enum titles */
 "enum.hpaging" = "横向分页";
@@ -165,3 +162,5 @@
 "lp.title" = "启动台";
 "lp.tip" = "LaunchOS 启动台";
 "lp.apps" = "应用";
+"key.f4.warn" = "系统把 F4 当作「显示App / 启动台」功能键，LaunchOS 收不到普通 F4。请打开「系统设置 → 键盘 → 键盘快捷键 → 功能键」，勾选「将 F1、F2 等键用作标准功能键」。";
+"key.f4.openSettings" = "打开键盘设置…";

@@ -298,9 +298,6 @@ final class AppStore: ObservableObject {
         let capacityChanged = value.pageSize != preferences.pageSize
         let directoriesChanged = value.customDirectories != preferences.customDirectories
         let shortcutChanged = value.hotKeyEnabled != preferences.hotKeyEnabled
-            || value.hotKeyKeyCode != preferences.hotKeyKeyCode
-            || value.hotKeyModifiers != preferences.hotKeyModifiers
-            || value.f4Enabled != preferences.f4Enabled
             || value.hotCornerEnabled != preferences.hotCornerEnabled
             || value.hotCorner != preferences.hotCorner
             || value.dockMenuMode != preferences.dockMenuMode

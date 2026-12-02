@@ -108,14 +108,14 @@ struct Preferences: Codable, Equatable {
     /// 图标相对自适应上限的缩放比例，1.0 为最大，默认略小一些。
     var iconSizeScale: Double = 0.85
 
+    /// F4 启动键开关。应用只保留 F4，不再保存自定义组合键。
     var hotKeyEnabled: Bool = true
-    /// Carbon 虚拟键码，默认 F4。
-    var hotKeyKeyCode: UInt32 = 0x76
-    /// Carbon 修饰键掩码，0 表示不按修饰键。
-    var hotKeyModifiers: UInt32 = 0
-    var f4Enabled: Bool = false
     var hotCornerEnabled: Bool = false
     var hotCorner: HotCorner = .topLeft
+
+    private enum LegacyCodingKeys: String, CodingKey {
+        case f4Enabled
+    }
 
     init() {}
 
@@ -143,10 +143,11 @@ struct Preferences: Codable, Equatable {
         iconHorizontalSpacing = decode(.iconHorizontalSpacing, 14)
         iconVerticalSpacing = decode(.iconVerticalSpacing, 0)
         iconSizeScale = decode(.iconSizeScale, 0.85)
-        hotKeyEnabled = decode(.hotKeyEnabled, true)
-        hotKeyKeyCode = decode(.hotKeyKeyCode, 0x76)
-        hotKeyModifiers = decode(.hotKeyModifiers, 0)
-        f4Enabled = decode(.f4Enabled, false)
+        // 兼容旧版本：只开过“同时接管 F4”的用户也迁移到统一的 F4 开关。
+        let legacyHotKeyEnabled = decode(.hotKeyEnabled, true)
+        let legacyContainer = try? decoder.container(keyedBy: LegacyCodingKeys.self)
+        let legacyF4Enabled = ((try? legacyContainer?.decodeIfPresent(Bool.self, forKey: .f4Enabled)) ?? nil) ?? false
+        hotKeyEnabled = legacyHotKeyEnabled || legacyF4Enabled
         hotCornerEnabled = decode(.hotCornerEnabled, false)
         hotCorner = decode(.hotCorner, .topLeft)
     }
